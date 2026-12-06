@@ -22,6 +22,7 @@ from .domain.accruals import EXPENSE_ACCOUNTS, VARIANCE_REASONS
 from .domain.models import CHART_OF_ACCOUNTS, POSTABLE_ACCOUNTS
 from .domain.reconciliation import KIND_TITLES
 from .offclock import TEASER, TRIPS
+from .projects import GROUPS, PROJECTS
 from .state import SOURCES, DemoSession, SessionStore, SourceOffline, month, statement_pdf
 from .web.chart import balance_chart
 from .web.home_chart import home_chart
@@ -122,6 +123,7 @@ HOME_CHART = home_chart()
 async def home(request: Request):
     """Personal landing page; the demo lives under /demo."""
     return templates.TemplateResponse(request, "home.html", {"site": site_url(request), "teaser": TEASER,
+                                                                  "projects": PROJECTS,
                                                                   "chart": HOME_CHART})
 
 
@@ -129,6 +131,13 @@ async def home(request: Request):
 async def off_the_clock(request: Request):
     """Life outside work: trips, photos and a map. Deliberately styled as a different world from the home page."""
     return templates.TemplateResponse(request, "offclock.html", {"site": site_url(request), "trips": TRIPS})
+
+
+@app.get("/projects", response_class=HTMLResponse)
+async def projects(request: Request):
+    """Side projects: the tools and 3D work built outside the day job, with screenshots."""
+    return templates.TemplateResponse(request, "projects.html", {"site": site_url(request), "projects": PROJECTS,
+                                                                      "groups": GROUPS})
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
@@ -139,7 +148,7 @@ async def robots(request: Request):
 @app.get("/sitemap.xml")
 async def sitemap(request: Request):
     site = site_url(request)
-    urls = "".join(f"<url><loc>{site}{path}</loc></url>" for path in ("/", "/off-the-clock", "/demo", "/about"))
+    urls = "".join(f"<url><loc>{site}{path}</loc></url>" for path in ("/", "/projects", "/off-the-clock", "/demo", "/about"))
     xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
     return Response(xml, media_type="application/xml")
 

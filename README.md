@@ -135,6 +135,17 @@ All text and the order of photos live in `app/offclock.py`; the template and CSS
 
 `tests/test_web.py` checks that every photo has both files and every map pin points at an existing chapter.
 
+## Editing the Projects page
+
+`/projects` and the "Other things I've built" cards on the home page both read `app/projects.py`.
+
+1. Save the screenshot as two WebP copies in `app/static/img/projects/`: `<name>-s.webp` (900 px wide) and
+   `<name>-l.webp` (full size, at most 2000 px wide). Hide anything personal first (e-mail, real client data).
+2. Give the project `shot=Shot(name, (width, height) of the large copy, alt text)`. Without a shot the project
+   shows a blank "work in progress" frame.
+3. `group` is `tools` or `3d`; `teaser` is the one sentence on the home page, `body` the paragraphs on `/projects`.
+   `link` adds a "try it" button.
+
 The portrait on the home page is `app/static/img/author-{520,960}.{jpg,webp}` (square); the link preview card
 `og-card.jpg` contains the same photo and has to be updated with it.
 

@@ -61,6 +61,25 @@ class WebFlowTest(unittest.TestCase):
         for target in re.findall(r'class="map-pin" href="#([^"]+)"', page.text):
             self.assertIn(f'id="{target}"', page.text)
 
+    def test_projects_page(self):
+        from app.projects import GROUPS, PROJECTS
+        home = self.c.get("/").text
+        self.assertIn('href="/projects"', home)
+        page = self.c.get("/projects")
+        self.assertEqual(page.status_code, 200)
+        static = Path(__file__).resolve().parent.parent / "app" / "static"
+        groups = {key for key, _, _ in GROUPS}
+        for p in PROJECTS:
+            self.assertIn(p.group, groups, p.slug)
+            self.assertIn(f'id="{p.slug}"', page.text)
+            self.assertIn(f'href="/projects#{p.slug}"', home)
+            if p.shot:
+                for tag in ("s", "l"):
+                    self.assertTrue((static / "img" / "projects" / f"{p.shot.name}-{tag}.webp").is_file(), p.shot.name)
+            if p.link:
+                self.assertIn(f'href="{p.link}"', page.text)
+        self.assertIn("/projects", self.c.get("/sitemap.xml").text)
+
     def test_sessions_are_isolated(self):
         other = TestClient(app)
         self.c.get("/demo")

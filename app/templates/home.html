@@ -335,16 +335,20 @@
       <div class="side reveal">
         <h3 class="side-title">Other things I've built</h3>
         <div class="side-grid">
-          <article>
-            <h4>DataNoter</h4>
-            <p>Pulls structured data out of complex legal and financial documents using OCR and language models.
-              Python and Streamlit.</p>
-          </article>
-          <article>
-            <h4>Vetonco CRM</h4>
-            <p>A workflow tool that sorts incoming documents, routes the data and schedules reports using AI APIs.</p>
-          </article>
+          {% for p in projects %}
+          <a class="side-card" href="/projects#{{ p.slug }}">
+            {% if p.shot %}
+            <img src="{{ asset('img/projects/' ~ p.shot.name ~ '-s.webp') }}" width="900" height="{{ p.shot.small_height }}"
+                 loading="lazy" decoding="async" alt="">
+            {% else %}
+            <span class="side-blank" aria-hidden="true">In progress</span>
+            {% endif %}
+            <h4>{{ p.name }}</h4>
+            <p>{{ p.teaser }}</p>
+          </a>
+          {% endfor %}
         </div>
+        <a class="side-more" href="/projects">Screenshots and details <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
