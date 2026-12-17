@@ -9,7 +9,7 @@
   <meta property="og:description" content="Ski touring, via ferratas and a bike: ten trips, one camera.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ site }}/off-the-clock">
-  <meta property="og:image" content="{{ site }}/static/img/offclock/bieszczady-1-l.webp">
+  <meta property="og:image" content="{{ site }}/static/img/offclock/bieszczady/bieszczady2-l.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{{ site }}/off-the-clock">
   <meta name="theme-color" content="#0b1216">
@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" type="image/webp" imagesizes="100vw"
-        imagesrcset="{{ asset('img/offclock/bieszczady-1-s.webp') }} 900w, {{ asset('img/offclock/bieszczady-1-l.webp') }} 2000w">
+        imagesrcset="{{ asset('img/offclock/bieszczady/bieszczady2-s.webp') }} 900w, {{ asset('img/offclock/bieszczady/bieszczady2-l.webp') }} 2000w">
   <link rel="stylesheet" href="{{ asset('css/offclock.css') }}">
   <script src="{{ asset('js/offclock-motion.js') }}" defer></script>
 </head>
@@ -29,8 +29,8 @@
   <header class="hero">
     <img class="hero-img" alt="Paweł on touring skis on a snowy ridge in the Bieszczady, hills to the horizon"
          width="2000" height="1333" fetchpriority="high"
-         src="{{ asset('img/offclock/bieszczady-1-l.webp') }}"
-         srcset="{{ asset('img/offclock/bieszczady-1-s.webp') }} 900w, {{ asset('img/offclock/bieszczady-1-l.webp') }} 2000w" sizes="100vw">
+         src="{{ asset('img/offclock/bieszczady/bieszczady2-l.webp') }}"
+         srcset="{{ asset('img/offclock/bieszczady/bieszczady2-s.webp') }} 900w, {{ asset('img/offclock/bieszczady/bieszczady2-l.webp') }} 2000w" sizes="100vw">
     <nav class="topbar wrap" aria-label="Site">
       <a class="back" href="/"><span aria-hidden="true">←</span> Back to work</a>
       <span class="clock" aria-hidden="true"><i></i>Off the clock</span>
@@ -44,45 +44,26 @@
   </header>
 
   <main id="main">
-    <!-- ============================================================ map + trip log -->
+    <!-- ============================================================ map -->
     <section class="atlas wrap" aria-labelledby="atlas-title">
       <div class="atlas-head">
-        <p class="eyebrow">Trip log</p>
-        <h2 id="atlas-title">{{ trips | length }} entries, none of them in a ledger.</h2>
+        <p class="eyebrow">Where</p>
+        <h2 id="atlas-title">Mostly the Alps. Sometimes further.</h2>
       </div>
-      <div class="atlas-grid">
-        <div class="map">{% include "partials/offclock_map.html" ignore missing %}</div>
-        <ol class="log">
-          {% for t in trips %}
-          <li>
-            <a href="#{{ t.slug }}">
-              <span class="log-when">{{ t.when }}</span>
-              <span class="log-place"><b>{{ t.place }}</b><small>{{ t.country }}</small></span>
-              <span class="log-what">{{ t.activity }}</span>
-            </a>
-          </li>
-          {% endfor %}
-        </ol>
-      </div>
+      <div class="map">{% include "partials/offclock_map.html" ignore missing %}</div>
     </section>
 
     <!-- ============================================================ chapters -->
     {% for t in trips %}
     <section class="trip wrap layout-{{ t.layout }}" id="{{ t.slug }}" aria-labelledby="{{ t.slug }}-title">
-      <div class="lug" aria-hidden="true">
-        <div class="lug-swing">
-          <span class="lug-string"></span>
-          <div class="lug-tag"><span class="lug-hole"></span><b>{{ t.tag_code }}</b><small>{{ t.when }}</small></div>
-        </div>
-      </div>
       <div class="trip-head">
-        <p class="trip-meta"><span>{{ t.when }}</span><span>{{ t.country }}</span><span>{{ t.activity }}</span></p>
+        <p class="trip-meta"><span>{{ t.country }}</span><span>{{ t.activity }}</span></p>
         <h2 id="{{ t.slug }}-title">{{ t.place }}</h2>
         <p class="story">{{ t.story }}</p>
       </div>
       <div class="gallery">
         {% for row in t.photo_rows %}
-        <div class="frames">
+        <div class="frames{% if row | length > 1 and t.layout != 'with-map' %} is-multi{% endif %}">
           {% for p in row %}
           <figure class="frame{% if p.portrait %} is-portrait{% endif %}" style="--ar: {{ '%.3f' | format(p.size[0] / p.size[1]) }}">
             <a href="{{ asset('img/offclock/' ~ p.name ~ '-l.webp') }}" data-zoom data-caption="{{ p.caption }}"
@@ -92,7 +73,7 @@
                    srcset="{{ asset('img/offclock/' ~ p.name ~ '-s.webp') }} {{ p.small_width }}w, {{ asset('img/offclock/' ~ p.name ~ '-l.webp') }} {{ p.size[0] }}w"
                    sizes="(max-width: 760px) 100vw, {{ {'solo': 460, 'aside': 620, 'trio': 420, 'mosaic': 760}.get(t.layout, 600) }}px">
             </a>
-            <figcaption>{{ p.caption }}</figcaption>
+            {% if p.caption %}<figcaption>{{ p.caption }}</figcaption>{% endif %}
           </figure>
           {% endfor %}
           {% if t.layout == "with-map" %}
@@ -103,6 +84,23 @@
           {% endif %}
         </div>
         {% endfor %}
+        {% if t.extras %}
+        <div class="more">
+          <button type="button" class="more-btn" data-open-all hidden>
+            <span class="more-thumbs" aria-hidden="true">
+              {% for p in t.extras[:3] %}<img src="{{ asset('img/offclock/' ~ p.name ~ '-s.webp') }}" alt="" loading="lazy" decoding="async">{% endfor %}
+            </span>
+            See all {{ t.gallery | length }} photos <span aria-hidden="true">→</span>
+          </button>
+          {# the rest of the trip: the viewer reads these; without JS they are plain links to the large copies #}
+          <ul class="more-list">
+            {% for p in t.extras %}
+            <li><a href="{{ asset('img/offclock/' ~ p.name ~ '-l.webp') }}" data-zoom data-caption="{{ p.caption }}"
+                   data-alt="{{ p.alt }}" data-w="{{ p.size[0] }}" data-h="{{ p.size[1] }}">Photo {{ t.photos | length + loop.index }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
       </div>
     </section>
     {% endfor %}
@@ -119,7 +117,7 @@
     <button type="button" class="zoom-nav zoom-prev" aria-label="Previous photo">‹</button>
     <figure>
       <img id="zoom-img" alt="">
-      <figcaption id="zoom-cap"></figcaption>
+      <figcaption><span id="zoom-cap"></span><span class="zoom-count" id="zoom-count"></span></figcaption>
     </figure>
     <button type="button" class="zoom-nav zoom-next" aria-label="Next photo">›</button>
   </dialog>
@@ -128,21 +126,38 @@
     (function () {
       document.getElementById("year").textContent = new Date().getFullYear();
 
-      // Photo viewer: a native <dialog>. Without JS the links simply open the large image.
+      // Photo viewer: a native <dialog>. It steps through one trip at a time: the covers, then the rest of the
+      // trip's folder. Without JS the links simply open the large image.
       var dlg = document.getElementById("zoom"), img = document.getElementById("zoom-img"),
-          cap = document.getElementById("zoom-cap"), links = [].slice.call(document.querySelectorAll("a[data-zoom]")), at = 0;
+          cap = document.getElementById("zoom-cap"), count = document.getElementById("zoom-count"), set = [], at = 0, opener;
       if (!dlg.showModal) return;
       function show(i) {
-        at = (i + links.length) % links.length;
-        var a = links[at];
+        at = (i + set.length) % set.length;
+        var a = set[at], thumb = a.querySelector("img");
         img.src = a.href; img.width = a.dataset.w; img.height = a.dataset.h;
-        img.alt = a.querySelector("img").alt; cap.textContent = a.dataset.caption;
+        img.alt = thumb ? thumb.alt : a.dataset.alt;
+        cap.textContent = a.dataset.caption || "";
+        count.textContent = (at + 1) + " / " + set.length;
+        // fetch the next one early, so stepping through feels instant
+        if (set.length > 1) new Image().src = set[(at + 1) % set.length].href;
       }
-      links.forEach(function (a, i) {
-        a.addEventListener("click", function (e) {
-          if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-          e.preventDefault(); show(i); dlg.showModal();
+      function open(trip, i, from) {
+        set = [].slice.call(trip.querySelectorAll("a[data-zoom]"));
+        opener = from; show(i); dlg.showModal();
+      }
+      document.querySelectorAll(".trip").forEach(function (trip) {
+        trip.querySelectorAll(".frames a[data-zoom]").forEach(function (a, i) {
+          a.addEventListener("click", function (e) {
+            if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+            e.preventDefault(); open(trip, i, a);
+          });
         });
+        var btn = trip.querySelector("[data-open-all]");
+        if (btn) {
+          btn.hidden = false;
+          trip.querySelector(".more-list").hidden = true;
+          btn.addEventListener("click", function () { open(trip, trip.querySelectorAll(".frames a[data-zoom]").length, btn); });
+        }
       });
       dlg.querySelector(".zoom-close").addEventListener("click", function () { dlg.close(); });
       dlg.querySelector(".zoom-prev").addEventListener("click", function () { show(at - 1); });
@@ -152,18 +167,15 @@
         if (e.key === "ArrowLeft") show(at - 1);
         if (e.key === "ArrowRight") show(at + 1);
       });
-      dlg.addEventListener("close", function () { links[at].focus(); });
-
-      // Hovering a row in the log lights up its pin on the map, and the other way round.
-      var pins = {};
-      document.querySelectorAll(".map a.map-pin").forEach(function (p) { pins[p.getAttribute("href")] = p; });
-      document.querySelectorAll(".log a").forEach(function (row) {
-        var slug = row.getAttribute("href"), pin = pins[slug] || pins[slug.replace(/-\d+$/, "")];
-        if (!pin) return;
-        var on = function () { pin.classList.add("is-lit"); }, off = function () { pin.classList.remove("is-lit"); };
-        row.addEventListener("mouseenter", on); row.addEventListener("focus", on);
-        row.addEventListener("mouseleave", off); row.addEventListener("blur", off);
+      // swipe on a phone
+      var x0 = null;
+      dlg.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      dlg.addEventListener("touchend", function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) show(dx < 0 ? at + 1 : at - 1);
       });
+      dlg.addEventListener("close", function () { if (opener) opener.focus(); });
     })();
   </script>
 </body>

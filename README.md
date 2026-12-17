@@ -123,17 +123,25 @@ web tests do this automatically).
 
 ## Editing the Off the clock page
 
-All text and the order of photos live in `app/offclock.py`; the template and CSS don't need touching for a new photo.
+All text lives in `app/offclock.py`; the template and CSS don't need touching for a new photo.
 
-1. Save two WebP copies of the photo without metadata in `app/static/img/offclock/`: `<name>-s.webp` (long edge
-   900 px) and `<name>-l.webp` (long edge 2000 px). Originals stay out of the repo (`Zdjecia/` is git-ignored).
-2. Add a `Photo(name, (width, height) of the large copy, alt text, caption)` to the trip in `TRIPS`.
-3. Pick the trip's `layout`: `pair` / `trio` (one row, equal height), `solo` (one portrait beside the text),
-   `aside` (one landscape beside the text), `mosaic` (three landscapes, one large) or `with-map` (Istria route).
-   For more than one row set `rows`, e.g. `(2, 3)`.
-4. A new trip also needs a pin in `app/templates/partials/offclock_map.html` with `href="#<slug>"`.
+**Adding photos to a trip:** drop the originals into the trip's folder in `Zdjecia/` (git-ignored, e.g.
+`Zdjecia/2026-08 Gruzja/`) and run `.venv/Scripts/python tools/offclock_photos.py`. It writes two WebP copies
+without metadata, uncropped, into `app/static/img/offclock/<folder>/` (`<name>-s.webp`, long edge 900 px, and
+`<name>-l.webp`, 2000 px; `<name>` is the file name in lower case with dashes). Every photo in the folder shows up in
+the trip's "See all N photos" viewer, in file-name order. To take one off the page, move its original out of the
+folder (or into a sub-folder of it) and run the script again: it deletes web copies that have no original. A cover
+must also come out of the trip's `photos`.
 
-`tests/test_web.py` checks that every photo has both files and every map pin points at an existing chapter.
+**Choosing the covers** (the 1–5 photos shown on the page with a caption): list them in the trip's `photos` as
+`Photo("<folder>/<name>", alt text, caption)` and pick the `layout`: `pair` / `trio` (one row, equal height), `solo`
+(one portrait beside the text), `aside` (one landscape beside the text), `mosaic` (three landscapes, one large) or
+`with-map` (Istria route). For more than one row set `rows`, e.g. `(2, 3)`.
+
+**A new trip:** a `Trip(...)` in `TRIPS` with `folder=` (web folder) and `source=` (folder in `Zdjecia/`), and a pin in
+`app/templates/partials/offclock_map.html` with `href="#<slug>"`.
+
+`tests/test_web.py` checks that every photo has both files, that there are no dates on the page, and every map pin points at an existing chapter.
 
 ## Editing the Projects page
 

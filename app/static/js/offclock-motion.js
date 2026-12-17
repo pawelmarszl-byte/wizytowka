@@ -1,10 +1,8 @@
 /* Motion on /off-the-clock:
  *   - lines from home (Warsaw) to every trip draw themselves on the map; hovering a trip lights its line,
- *   - the Istria loop is drawn along its route when it scrolls into view,
- *   - the luggage tag on each trip sways as the page scrolls (a damped pendulum per tag).
+ *   - the Istria loop is drawn along its route when it scrolls into view.
  *
- * Without JS there are no lines and the tags hang still. With prefers-reduced-motion the lines are there at once
- * and nothing sways.
+ * Without JS there are no lines. With prefers-reduced-motion the lines are there at once.
  */
 (function () {
   "use strict";
@@ -54,14 +52,6 @@
         pin.addEventListener("focus", on); pin.addEventListener("blur", off);
       });
       pinsGroup.parentNode.insertBefore(group, pinsGroup);
-      // the trip log lights the same line as its pin
-      [].forEach.call(document.querySelectorAll(".log a"), function (row) {
-        var slug = row.getAttribute("href"), arc = arcs[slug] || arcs[slug.replace(/-\d+$/, "")];
-        if (!arc) return;
-        var on = function () { arc.classList.add("is-lit"); }, off = function () { arc.classList.remove("is-lit"); };
-        row.addEventListener("mouseenter", on); row.addEventListener("focus", on);
-        row.addEventListener("mouseleave", off); row.addEventListener("blur", off);
-      });
       onView(map, function () {
         [].forEach.call(group.childNodes, function (p) { p.getBoundingClientRect(); });
         requestAnimationFrame(function () {
@@ -93,39 +83,5 @@
       }, 0.5);
     }
 
-    // ---------------------------------------------------------------- swaying luggage tags
-    if (!motion) return;
-    var tags = [].map.call(document.querySelectorAll(".lug-swing"), function (el, i) {
-      return { el: el, a: 0, v: 0, k: 0.75 + ((i * 37) % 50) / 100 }; // each tag reacts a little differently
-    });
-    if (!tags.length) return;
-    var STIFF = 0.010, DAMP = 0.028, running = false, lastY = scrollY;
-    function frame() {
-      var busy = false;
-      tags.forEach(function (t) {
-        t.v += -STIFF * t.a - DAMP * t.v;
-        t.a = Math.max(-0.7, Math.min(0.7, t.a + t.v));
-        if (Math.abs(t.a) > 0.0008 || Math.abs(t.v) > 0.0004) busy = true;
-        else { t.a = 0; t.v = 0; }
-        t.el.style.rotate = t.a.toFixed(4) + "rad";
-      });
-      if (busy) requestAnimationFrame(frame); else running = false;
-    }
-    function go() { if (!running) { running = true; requestAnimationFrame(frame); } }
-    addEventListener("scroll", function () {
-      var dy = scrollY - lastY;
-      lastY = scrollY;
-      var kick = Math.max(-0.012, Math.min(0.012, dy * 0.00025));
-      tags.forEach(function (t) { t.v = Math.max(-0.05, Math.min(0.05, t.v + kick * t.k)); });
-      go();
-    }, { passive: true });
-    tags.forEach(function (t) {
-      // brushing past a tag with the pointer flicks it in that direction
-      t.el.addEventListener("pointerenter", function (e) {
-        var r = t.el.getBoundingClientRect();
-        t.v += (e.clientX < r.left + r.width / 2 ? -1 : 1) * 0.035; // rotate() is clockwise: from the left, swing the bottom right
-        go();
-      });
-    });
   });
 })();

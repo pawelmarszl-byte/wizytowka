@@ -1,10 +1,10 @@
 /* /off-the-clock: deliberately another world from the ledger-paper home page. Always dark ("after hours"),
    photographs first, amber headlamp accent instead of ledger green. Layout: full-bleed hero photo, then a map
-   beside a trip log, then one section per trip whose photos share a row at equal height (flex-grow = aspect ratio). */
+   of Europe, then one section per trip whose photos share a row at equal height (flex-grow = aspect ratio). */
 :root {
   color-scheme: dark;
   --night: #0b1216;        /* page */
-  --slate: #121c22;        /* raised: log rows, captions */
+  --slate: #121c22;        /* raised: captions */
   --land: #18262d;         /* map land */
   --line: #25363e;
   --snow: #edf2f3;         /* text */
@@ -64,12 +64,11 @@ p { margin: 0; }
 .hero h1 { font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5rem); font-weight: 800; line-height: .98; letter-spacing: -.04em; margin-top: 16px; max-width: 12ch; }
 .lede { font-size: 1.3rem; line-height: 1.5; color: var(--mist); max-width: 40ch; margin-top: 22px; }
 
-/* ------------------------------------------------------------------ map + trip log */
+/* ------------------------------------------------------------------ map */
 .atlas { padding-block: 72px 0; }
 .atlas-head { display: grid; gap: 12px; margin-bottom: 36px; }
 .atlas-head h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 700; line-height: 1.15; }
-.atlas-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-.map { position: sticky; top: 24px; border: 1px solid var(--line); border-radius: 10px; background: #0e171c; overflow: hidden; }
+.map { max-width: 960px; border: 1px solid var(--line); border-radius: 10px; background: #0e171c; overflow: hidden; }
 .map:empty { display: none; }
 .map svg { width: 100%; }
 
@@ -88,44 +87,9 @@ p { margin: 0; }
 .map-via { fill: var(--snow); }
 .map-via-label { fill: var(--mist); font: 500 12px var(--f-display); paint-order: stroke; stroke: #0e171c; stroke-width: 4px; }
 
-.log { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--snow); }
-.log a {
-  display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 14px; align-items: baseline;
-  padding: 13px 6px; border-bottom: 1px solid var(--line); text-decoration: none; transition: background .18s, padding .18s;
-}
-.log a:hover, .log a:focus-visible { background: var(--slate); padding-inline: 14px 6px; }
-.log-when { font: 400 .86rem/1.5 var(--f-mono); color: var(--dusk); font-variant-numeric: tabular-nums; }
-.log-place b { font: 700 1.08rem/1.3 var(--f-display); letter-spacing: -.01em; display: block; }
-.log-place small { font: 400 .8rem/1.4 var(--f-mono); color: var(--mist); }
-.log-what { grid-column: 2; font: 400 .76rem/1.4 var(--f-mono); color: var(--amber); }
-
 /* ------------------------------------------------------------------ trips */
 .trip { padding-block: 112px 0; scroll-margin-top: 8px; position: relative; }
 
-/* luggage tag hanging at the top right of every trip; offclock-motion.js makes it sway as the page scrolls */
-.lug { position: absolute; top: 0; right: max(40px, env(safe-area-inset-right, 0px)); width: 64px; pointer-events: none; }
-.lug::before { /* the nail */
-  content: ""; position: absolute; left: 50%; top: -3px; translate: -50% 0; width: 7px; height: 7px; border-radius: 50%;
-  background: var(--mist); box-shadow: 0 0 0 2px var(--night);
-}
-.lug-swing { transform-origin: 50% 0; pointer-events: auto; }
-.lug-string { display: block; width: 1.5px; height: 24px; margin-inline: auto; background: color-mix(in srgb, var(--mist) 70%, transparent); }
-.lug-tag {
-  position: relative; display: grid; justify-items: center; gap: 2px; margin-top: -6px; padding: 22px 6px 14px;
-  background: #e6d3a7; color: #1d1a12; box-shadow: 0 10px 20px -10px rgba(0, 0, 0, .7);
-  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px);
-}
-.lug-tag::after { /* a strip of airline-style bars at the bottom */
-  content: ""; position: absolute; left: 8px; right: 8px; bottom: 6px; height: 4px;
-  background: repeating-linear-gradient(90deg, #1d1a12 0 2px, transparent 2px 4px, #1d1a12 4px 5px, transparent 5px 8px);
-  opacity: .55;
-}
-.lug-hole {
-  position: absolute; top: 6px; left: 50%; translate: -50% 0; width: 10px; height: 10px; border-radius: 50%;
-  background: var(--night); box-shadow: 0 0 0 2.5px #c4ab72;
-}
-.lug-tag b { font: 800 1.15rem/1 var(--f-display); letter-spacing: .02em; }
-.lug-tag small { font: 500 .56rem/1.2 var(--f-mono); letter-spacing: .04em; color: #5b533f; }
 
 /* the map: lines from home to every trip, drawn in once the map scrolls into view */
 .map-arc {
@@ -148,6 +112,21 @@ p { margin: 0; }
 .frame img { width: 100%; transition: scale .6s cubic-bezier(.2, .7, .2, 1); }
 .frame a:hover img { scale: 1.03; }
 .frame figcaption { margin-top: 10px; font: 400 .8rem/1.5 var(--f-mono); color: var(--dusk); }
+
+/* "See all N photos": the rest of the trip's folder opens in the viewer */
+.more { justify-self: start; }
+.more-btn {
+  display: inline-flex; align-items: center; gap: 14px; padding: 8px 18px 8px 8px; cursor: pointer;
+  font: 500 .82rem/1 var(--f-mono); letter-spacing: .04em; color: var(--snow);
+  background: var(--slate); border: 1px solid var(--line); border-radius: 999px; transition: border-color .18s, color .18s;
+}
+.more-btn:hover, .more-btn:focus-visible { border-color: var(--amber); color: var(--amber); }
+.more-thumbs { display: flex; }
+.more-thumbs img { width: 34px; height: 34px; object-fit: cover; border-radius: 50%; border: 2px solid var(--slate); }
+.more-thumbs img + img { margin-left: -12px; }
+.more-list { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; font: 400 .8rem/1.5 var(--f-mono); }
+.more-list a { color: var(--mist); }
+.more-btn[hidden], .more-list[hidden] { display: none; }
 .frame.route svg { width: 100%; border: 1px solid var(--line); border-radius: 4px; background: #0e171c; }
 
 /* one portrait photo: story on the left, photo on the right */
@@ -181,7 +160,8 @@ p { margin: 0; }
 .zoom::backdrop { background: rgba(6, 10, 13, .96); }
 .zoom figure { margin: 0; display: grid; gap: 12px; justify-items: center; }
 .zoom img { max-width: 100%; max-height: calc(100dvh - 96px); width: auto; height: auto; object-fit: contain; border-radius: 3px; }
-.zoom figcaption { font: 400 .82rem/1.4 var(--f-mono); color: var(--mist); text-align: center; }
+.zoom figcaption { display: flex; gap: 18px; justify-content: center; font: 400 .82rem/1.4 var(--f-mono); color: var(--mist); text-align: center; }
+.zoom-count { color: var(--dusk); font-variant-numeric: tabular-nums; }
 .zoom button {
   position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); cursor: pointer;
   background: rgba(18, 28, 34, .8); color: var(--snow); font: 400 1.5rem/1 var(--f-display); display: grid; place-items: center;
@@ -215,8 +195,6 @@ p { margin: 0; }
 /* ------------------------------------------------------------------ responsive */
 @media (max-width: 980px) {
   .hero-text { justify-content: start; }
-  .atlas-grid { grid-template-columns: 1fr; gap: 32px; }
-  .map { position: static; }
   .layout-solo { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 32px; }
   .layout-aside { gap: 32px; }
 }
@@ -227,16 +205,20 @@ p { margin: 0; }
   .hero-text { padding-bottom: 36px; }
   .lede, .story { font-size: 1.12rem; }
   .atlas { padding-top: 48px; }
-  .log a { grid-template-columns: 78px minmax(0, 1fr); }
   .map-pin-label, .map-home-label, .map-pin-lead { display: none; }
   .map-pin-dot { r: 7px; }
   .map-pin-halo { r: 16px; }
   .trip { padding-top: 80px; }
-  .lug { right: max(18px, env(safe-area-inset-right, 0px)); scale: .8; transform-origin: 50% 0; }
   .frames { flex-direction: column; gap: 22px; }
   .layout-mosaic .frames { display: flex; }
   .layout-mosaic .frame:first-child img { height: auto; }
   .frame { flex: none; width: 100%; }
+  /* a collage row stays a row on a phone too: smaller, and the captions wait for the viewer */
+  .frames.is-multi { flex-direction: row; gap: 6px; }
+  .frames.is-multi .frame { flex: var(--ar, 1.5) 1 0; width: auto; }
+  .frames.is-multi figcaption { display: none; }
+  .gallery { gap: 6px; }
+  .more { margin-top: 14px; }
   .layout-solo, .layout-aside, .layout-aside:nth-of-type(even) { grid-template-columns: 1fr; gap: 28px; }
   .layout-aside:nth-of-type(even) .trip-head { order: 0; }
   .foot { margin-top: 88px; }

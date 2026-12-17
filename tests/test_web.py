@@ -39,11 +39,6 @@ class WebFlowTest(unittest.TestCase):
         chart = home_chart()
         self.assertEqual(len(chart["marks"]), len(MISTAKES))
         self.assertEqual(chart["diff"], "-1,284.50")
-        page = self.c.get("/off-the-clock").text
-        from app.offclock import TRIPS
-        for trip in TRIPS:
-            self.assertRegex(trip.tag_code, r"^[A-Z]{3}$")
-            self.assertIn(f"<b>{trip.tag_code}</b>", page)
 
     def test_off_the_clock_page(self):
         home = self.c.get("/")
@@ -54,9 +49,17 @@ class WebFlowTest(unittest.TestCase):
         static = Path(__file__).resolve().parent.parent / "app" / "static"
         for trip in TRIPS:
             self.assertIn(f'id="{trip.slug}"', page.text)
-            for photo in trip.photos:
+            self.assertTrue(trip.photos, trip.slug)
+            for photo in trip.gallery:
+                self.assertTrue(photo.name.startswith(trip.folder + "/"), photo.name)
                 for tag in ("s", "l"):
                     self.assertTrue((static / "img" / "offclock" / f"{photo.name}-{tag}.webp").is_file(), photo.name)
+            # the covers are on the page once each, the rest of the folder behind "See all"
+            self.assertEqual(len(trip.gallery), len({p.name for p in trip.gallery}), trip.slug)
+            if trip.extras:
+                self.assertIn(f"See all {len(trip.gallery)} photos", page.text)
+        # no dates on the page: it is not a CV
+        self.assertNotRegex(page.text, r"\b\d{2}\.20\d{2}\b")
         # every pin on the map points at a chapter that exists
         for target in re.findall(r'class="map-pin" href="#([^"]+)"', page.text):
             self.assertIn(f'id="{target}"', page.text)
