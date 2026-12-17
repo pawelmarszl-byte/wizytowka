@@ -303,15 +303,19 @@ section.work, section.bring, section.path, section.toolbox, section.beyond { pad
 .ledger-row b { font: 700 1.12rem/1.3 var(--f-display); letter-spacing: -.01em; display: block; }
 .ledger-row small { display: block; font: 400 .85rem/1.4 var(--f-mono); color: var(--green); margin: 3px 0 6px; }
 .ledger-row em { font-style: normal; color: var(--ink-2); display: block; }
-/* employer logos: quiet greyscale on the ledger paper, in colour when the row is hovered */
+/* employer logos: each SVG is used as a mask and filled with the page's own ink, so all five sit in the palette
+   (and follow the dark theme); the row's hover turns them the accent green. aspect-ratio = the SVG's viewBox. */
 .ledger-row small.co { display: flex; align-items: center; gap: 10px; margin: 8px 0 8px; }
-.co-logo { height: 20px; width: auto; max-width: 160px; object-fit: contain; object-position: left center;
-  filter: grayscale(1); opacity: .72; transition: filter .25s, opacity .25s; }
-.co-logo.co-bausch-lomb { height: 13px; }   /* a very wide wordmark: smaller, so all five weigh about the same */
-.co-logo.co-foot-locker { height: 24px; }
-.co-logo.co-cbre { height: 15px; }
-.ledger-row:hover .co-logo { filter: none; opacity: 1; }
-@media (hover: none) { .co-logo { filter: none; opacity: .9; } }
+.co-logo {
+  display: block; height: 20px; flex: none; background-color: var(--ink-2); transition: background-color .25s;
+  -webkit-mask: var(--logo) left center / contain no-repeat; mask: var(--logo) left center / contain no-repeat;
+}
+.co-xtb { height: 19px; aspect-ratio: 2.62; }
+.co-bausch-lomb { height: 12px; aspect-ratio: 12.02; }  /* a very wide wordmark: lower, so all five weigh about the same */
+.co-foot-locker { height: 17px; aspect-ratio: 9.47; }
+.co-cbre { height: 15px; aspect-ratio: 4.2; }
+.co-accenture { height: 21px; aspect-ratio: 3.64; }
+.ledger-row:hover .co-logo { background-color: var(--green); }
 .auto { color: var(--ink); }
 .auto.learned { color: var(--muted); font-style: italic; }
 .path-foot { margin-top: 22px; color: var(--ink-2); }
