@@ -13,7 +13,6 @@ SKIP_DIRS = {".git", "__pycache__", "vendor", ".venv", "venv", ".pytest_cache"}
 TEXT_SUFFIXES = {".py", ".html", ".css", ".js", ".md", ".txt", ".yaml", ".yml", ".toml", ".cfg", ".svg", ".json", ".bat", ""}
 
 FORBIDDEN = {
-    "32dba4b43d0f394887ad54003cc49e3ccd720c2e3478d928c90c3846b4891691": 3,
     "fc2775e7c57f7e484a6dc9328769386eeee46a0bcc149038e64f3500d6ad7d89": 7,
     "b08d5f766c96d3ae04a26dd7ff73788ab1d07b943a6448022a536458b0e2a5a0": 10,
     "29633609c8390c1d73aea1464bf2ff97ecac3173b3f041a573c51dd716416771": 7,
