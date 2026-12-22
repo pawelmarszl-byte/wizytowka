@@ -158,7 +158,7 @@ class Photo:
 class Fact:
     title: str
     text: str
-    scene: str = ""  # an animated scene to go with it: "najazd" or "barszcz"
+    scene: str = ""  # a drawn scene to go with it: "najazd", "barszcz", "wieza" or "ogniska"
     map: dict | None = None  # a closer look at a region, see region_of()
     photos: tuple[Photo, ...] = ()  # small photos next to the text, instead of a screen of their own
     film: Photo | None = None  # the poster; the film itself is "<key>.mp4"

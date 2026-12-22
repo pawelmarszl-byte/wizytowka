@@ -112,12 +112,14 @@ class GalleryTest(unittest.TestCase):
         self.assertEqual([len(getattr(s, "photos", "photo")) for s in moved.chapters[1].scenes], [0, 1])  # beside the text, no own screen
         self.assertEqual(len(moved.photos), 2)
         beside["przystanki"][1]["ciekawostki"][0]["scena"] = "barszcz"
+        beside["przystanki"][1]["ciekawostki"] += [{"haslo": "Ognie", "tekst": "x", "scena": "ogniska", "mapa": "tuszetia"}, {"haslo": "Piętra", "tekst": "x", "scena": "wieza"}]
         (folder / "opis.json").write_text(json.dumps(beside), encoding="utf-8")
         self.sync()
         with mock.patch.object(main, "gallery", Gallery(self.local)):
             self.login()
             page = self.c.get("/galeria/2026-08-gruzja").text
-            self.assertTrue('class="snaps"' in page and 'class="hiker"' in page and "raid-stage" in page)
+            self.assertTrue('class="snaps"' in page and 'class="hiker"' in page and "raid-stage" in page and "tower-cut" in page)
+            self.assertEqual((page.count('class="ember"'), page.count('class="ray"'), page.count("data-zoom")), (19, 18, 0))
             self.assertEqual(self.c.get(self.local.url(f"{moved.cover.key}-s.webp")).status_code, 200)
         (folder / "opis.json").write_text(json.dumps(self.STORY), encoding="utf-8")
         self.sync()

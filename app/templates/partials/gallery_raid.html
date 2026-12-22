@@ -15,6 +15,12 @@
   {% for wx, wy in [(-0.34, 0.8), (0.3, 0.62)] %}<g transform="translate({{ (w * wx) | round }} {{ (-h * wy) | round }})"><path class="pane" d="M-13-15 12-17 14 15-12 16Z"/><g class="eyes"><circle cx="-5" r="4"/><circle cx="6" r="4"/></g></g>{% endfor %}</g>
 {% endmacro %}
 <svg class="raid-stage" viewBox="0 0 1600 640" aria-hidden="true" focusable="false">
+  {# the neighbours: they see the fire and light their own #}
+  {% for x, y, late in [(215, 372, 1.3), (1405, 330, 2.5)] %}
+  <path class="t1" d="M{{ x - 330 }} 606 {{ x - 150 }} {{ y + 96 }} {{ x - 50 }} {{ y }} {{ x + 46 }} {{ y + 4 }} {{ x + 170 }} {{ y + 110 }} {{ x + 330 }} 606Z"/>
+  <path class="t2" d="M{{ x - 22 }} {{ y + 6 }} {{ x - 16 }} {{ y - 70 }} {{ x }} {{ y - 92 }} {{ x + 16 }} {{ y - 70 }} {{ x + 22 }} {{ y + 6 }}Z"/>
+  <g class="fire" style="--late: {{ late }}s" transform="translate({{ x }} {{ y - 84 }}) scale(.62)"><path class="m-sun" d="M-26 0-30-34-12-22-8-66 8-38 20-58 28-20 24 0Z"/><path class="m-paper" d="M-10 0-12-16-2-12 2-34 12-12 10 0Z"/></g>
+  {% endfor %}
   <g filter="url(#rough)">
     {{ tower(640, 52, 230) }}{{ tower(985, 58, 270) }}{{ tower(1130, 44, 190) }}{{ tower(800, 74, 370) }}
     <path class="m-ink" d="M340 604 344 540 330 538 392 500 456 538 444 542 448 604ZM480 604 482 556 470 554 520 522 572 554 560 558 562 604Z"/>

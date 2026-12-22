@@ -1,6 +1,7 @@
 {# One album as a wall that scrolls sideways and shows one thing at a time: a stop, a photo or a fact. Without JS it is a plain horizontal scroller. #}
 {% from "partials/gallery_motif.html" import motif, route %}
 {% from "partials/gallery_region.html" import region %}
+{% from "partials/gallery_beacons.html" import beacons %}
 {% import "partials/gallery_scenery.html" as scenery %}
 {{ scenery }}
 <svg class="defs" aria-hidden="true" focusable="false"><filter id="rough" color-interpolation-filters="sRGB" x="-3%" y="-3%" width="106%" height="106%">
@@ -52,7 +53,18 @@
       {% if p.caption or album.dates %}<figcaption>{% if p.caption %}<span>{{ p.caption }}</span>{% endif %}{% if album.dates %}<small>{{ p.when }}</small>{% endif %}</figcaption>{% endif %}
     </figure>
     {% else %}
-    {% if p.map %}
+    {% if p.scene == "ogniska" and p.map and p.map.beacons %}
+    <div class="scene is-region is-beacons" data-play>
+      <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p><button type="button" class="again" hidden>Jeszcze raz</button>
+        <small>Rekonstrukcja: w źródłach jest ogień na wieżach, ale nie ma mapy ognisk. Każda linia łączy miejsca, które według modelu terenu widzą się nawzajem. Mapa: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, wysokości: Mapzen, SRTM</small></div>
+      {{ beacons(p.map) }}
+    </div>
+    {% elif p.scene == "wieza" %}
+    <div class="scene is-region is-tower">
+      <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p></div>
+      {% include "partials/gallery_tower.html" %}
+    </div>
+    {% elif p.map %}
     <div class="scene is-region" data-zoom>
       <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p><small>Mapa: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, wysokości: Mapzen, SRTM</small></div>
       {{ region(p.map) }}

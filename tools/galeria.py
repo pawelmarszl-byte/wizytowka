@@ -11,7 +11,7 @@ An optional opis.json in the album folder turns the album into a story with a ma
 "+04:00"), "mapa" (a file in app/maps/), "start" and "przystanki" (stops: "nazwa", "od" = first day, "tekst", "motyw",
 "punkt" = [lat, lon], optional "przez" = points on the way "etykieta" = label offset,
 "drobna" = no label on a phone, "ciekawostki" = facts: "haslo", "tekst", "po" = photo it comes after,
-"scena": "najazd" (raid) or "barszcz" (hogweed) = with that animation, "mapa" = zoom in on a regional map from app/maps/,
+"scena": "najazd" (raid), "barszcz" (hogweed), "wieza" (a tower cut open) or "ogniska" (signal fires, needs "mapa") = with that picture, "mapa" = zoom in on a regional map from app/maps/,
 "zdjecia" = photos shown small beside the text, "film" = a film from the sub-folder film/ on a screen of its own;
 "dawniej" = historical photos from the sub-folder dawniej/: "plik" without the extension, "podpis", "kredyt", "po"), "podpisy" (file name without
 the extension -> caption). It is uploaded with the album list, never committed.

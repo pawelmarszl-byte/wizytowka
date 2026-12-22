@@ -92,7 +92,7 @@
   var plays = list("[data-play]").map(function (el) { return { el: el, at: scenes.indexOf(el), seen: false, timer: 0 }; });
   function play(p) {
     clearTimeout(p.timer); p.el.classList.remove("is-playing"); void p.el.offsetWidth; // restarts the CSS animation
-    p.seen = true; p.el.classList.add("is-playing");
+    p.seen = true; p.el.classList.add("is-playing", "was-played");
     p.timer = setTimeout(function () { p.el.classList.remove("is-playing"); }, 14700);
   }
   if (!calm) plays.forEach(function (p) {
@@ -146,7 +146,7 @@
     plays.forEach(function (p) {
       var off = Math.abs(at - p.at);
       if (off < .05 && !p.seen) play(p);
-      if (off > .95 && p.seen) { p.seen = false; clearTimeout(p.timer); p.el.classList.remove("is-playing"); }
+      if (off > .95 && p.seen) { p.seen = false; clearTimeout(p.timer); p.el.classList.remove("is-playing", "was-played"); }
     });
     zooms.forEach(function (z) {
       var off = Math.abs(at - z.at);

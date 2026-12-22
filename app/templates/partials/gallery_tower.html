@@ -1,0 +1,18 @@
+{# "wieza": a tower cut open, floor by floor. A still picture; only the fire flickers. #}
+{% macro person(x, y, coat, s=1) %}<g transform="translate({{ x }} {{ y }}) scale({{ s }})"><path class="m-ink" d="M-9-30-2-30-4 0-14 0ZM2-30 9-30 14 0 4 0Z"/><path class="{{ coat }}" d="M-11-70 11-70 17-24-17-24Z"/><circle class="skin" cy="-82" r="12"/></g>{% endmacro %}
+<svg class="tower-cut" viewBox="0 0 760 760" role="img" aria-label="Przekrój wieży: na dole jeńcy, w środku kobiety i dzieci, wyżej obrońcy, na szczycie ogień i kamienie.">
+  <path class="m-ink" d="M0 742 180 734 420 740 760 732V760H0Z"/>
+  <path class="m-ink" d="M52 740 84 176H64V150H336V176H316L348 740Z"/>
+  <path class="room" d="M100 728 108 610H292L300 728Z"/><path class="room" d="M110 594 118 462H282L290 594Z"/><path class="room" d="M119 446 126 322H274L281 446Z"/><path class="room" d="M127 306 134 194H266L273 306Z"/>
+  <path class="m-ink" d="M176 594H224V612H176ZM296 552 330 550 332 594 298 594Z"/><path class="m-sun" d="M302 558 324 557 326 594 303 594Z"/>
+  <path class="m-sun" d="M96 380H122V392H95ZM278 380H305V392H279ZM103 250H130V262H102ZM270 250H298V262H271Z"/>
+  {{ person(200, 728, "m-lake", 1.05) }}<path class="chain" d="M214 694 246 716 274 712"/>
+  {{ person(158, 592, "m-red") }}{{ person(204, 592, "m-paper", 0.72) }}{{ person(244, 592, "m-paper", 0.6) }}
+  {{ person(160, 444, "m-sun") }}{{ person(238, 444, "m-sun") }}<path class="gun" d="M150 392 98 386M248 392 302 386"/>
+  {{ person(176, 304, "m-sun") }}<path class="stones" d="M212 304 216 286 236 280 248 304ZM240 304 246 268 262 274 262 304Z"/>
+  <path class="stones" d="M44 196 58 190 64 206 50 212ZM38 300 54 296 56 314 42 316ZM46 430 58 422 66 438 52 444Z"/>
+  <g transform="translate(200 150) scale(1.25)"><g class="flame"><path class="m-sun" d="M-26 0-30-34-12-22-8-66 8-38 20-58 28-20 24 0Z"/><path class="m-paper" d="M-10 0-12-16-2-12 2-34 12-12 10 0Z"/></g></g>
+  {% for y, x, a, b in [(98, 250, "Szczyt", "ogień na alarm"), (244, 322, "Pod dachem", "kamienie na głowy"), (390, 326, "Wyżej", "obrońcy i strzelnice"), (536, 336, "Środek", "kobiety i dzieci"), (674, 346, "Dół", "jeńcy, wejście z góry")] %}
+  <path class="lead" d="M{{ x }} {{ y }}H392"/><text class="floor" x="404" y="{{ y + 4 }}">{{ a }}</text><text class="who" x="404" y="{{ y + 42 }}">{{ b }}</text>
+  {% endfor %}
+</svg>

@@ -1,0 +1,19 @@
+{# "ogniska": the alarm travels over a region at night, fire by fire (12 s, started by gallery.js like the raid). Fires and lines come from
+   "beacons" in app/maps/<region>.json; every line was checked to be a clear line of sight on the elevation model. Without motion all are lit. #}
+{% macro beacons(r) %}
+{% set at = {} %}{% for f in r.beacons.fires %}{% set _ = at.update({f.id: f}) %}{% endfor %}
+<svg class="region night" viewBox="{{ r.beacons.view | join(' ') }}" role="img" aria-label="Nocna mapa ognisk: {{ r.beacons.fires | selectattr('name') | map(attribute='name') | join(', ') }}">
+  <path class="h0" d="M0 0H{{ r.width }}V{{ r.height }}H0Z"/>
+  {% for d in r.layers %}<path class="h{{ loop.index }}" fill-rule="evenodd" d="{{ d }}"/>{% endfor %}
+  <path class="water" d="{{ r.rivers }}"/><path class="border" d="{{ r.border }}"/>
+  {% for a, b in r.beacons.lines %}<path class="ray" style="--step: {{ at[a].step }}" pathLength="1" d="M{{ at[a].x }} {{ at[a].y - 26 }} {{ at[b].x }} {{ at[b].y - 26 }}"/>{% endfor %}
+  {% for f in r.beacons.fires %}
+  <g transform="translate({{ f.x }} {{ f.y }})">
+    {% if f.name %}<path class="m-ink" d="M-13 14-8-24H8L13 14Z"/>{% else %}<path class="m-ink" d="M-20 6 0-20 20 6Z"/>{% endif %}
+    <g class="ember" style="--step: {{ f.step }}"><circle class="glow" cy="-34" r="{{ 40 if f.name else 26 }}"/><g transform="translate(0 {{ -20 if f.name else -16 }}) scale({{ 0.62 if f.name else 0.4 }})"><g class="flame"><path class="m-sun" d="M-26 0-30-34-12-22-8-66 8-38 20-58 28-20 24 0Z"/><path class="m-paper" d="M-10 0-12-16-2-12 2-34 12-12 10 0Z"/></g></g></g>
+    {% if f.name %}<text class="{{ 'is-big' if f.big }}{{ ' is-small' if f.small }}" x="{{ f.dx }}" y="{{ f.dy }}" text-anchor="{{ f.anchor }}">{{ f.name }}</text>{% endif %}
+  </g>
+  {% endfor %}
+  <g class="land">{% for p in r.places if p.kind == "land" %}{% set spot = r.beacons.lands[p.name] %}<text x="{{ spot[0] }}" y="{{ spot[1] }}" text-anchor="middle">{{ p.name }}</text>{% endfor %}</g>
+</svg>
+{% endmacro %}
