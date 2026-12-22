@@ -167,7 +167,7 @@ The portrait on the home page is `app/static/img/author-{520,960}.{jpg,webp}` (s
    page picks them up within a minute, without a deploy. Add `--usun` to take down photos you deleted from the folder.
 
 An album is a wall that scrolls sideways, one photo per screen. An optional `opis.json` in its folder turns it into a story: stops
-with dates, a text, a paper cut-out and facts between the photos, captions, historical photos from a `dawniej/` sub-folder, and a map with a car that follows the scrolling. Photos join a stop by
+with dates, a text, a paper cut-out and facts between the photos, captions, historical photos from a `dawniej/` sub-folder, films from `film/`, and a map with a car that follows the scrolling. Photos join a stop by
 the date they were taken. The fields are described in `tools/galeria.py`, the cut-outs are in
 `app/templates/partials/gallery_motif.html`, and the map outlines (Natural Earth, public domain) in `app/maps/`.
 

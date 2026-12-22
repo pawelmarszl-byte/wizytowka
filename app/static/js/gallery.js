@@ -48,6 +48,7 @@
   strip.addEventListener("touchstart", stop, { passive: true });
 
   document.addEventListener("keydown", function (e) {
+    if (e.target.tagName === "VIDEO" || document.fullscreenElement) return; // the player's own keys
     if (viewer && viewer.open || e.ctrlKey || e.metaKey || e.altKey) return;
     var to = { ArrowRight: here + 1, ArrowDown: here + 1, PageDown: here + 1, ArrowLeft: here - 1, ArrowUp: here - 1, PageUp: here - 1,
                Home: 0, End: scenes.length - 1 }[e.key];
@@ -99,6 +100,17 @@
     again.hidden = false; again.addEventListener("click", function () { play(p); });
   });
 
+  // films: a big button to start, and a pause when the wall moves on
+  var films = list("[data-film]").map(function (el) {
+    var video = el.querySelector("video"), start = el.querySelector(".again");
+    start.hidden = false;
+    start.addEventListener("click", function () { video.focus({ preventScroll: true }); video.play(); });
+    video.addEventListener("play", function () { start.hidden = true; });
+    video.addEventListener("ended", function () { start.hidden = false; });
+    el.querySelector(".screen").addEventListener("pointerdown", function (e) { e.stopPropagation(); }); // the player's sliders must not drag the wall
+    return { video: video, at: scenes.indexOf(el) };
+  });
+
   // maps that zoom in when their scene arrives
   var zooms = calm ? [] : list("[data-zoom]").map(function (el) { el.classList.add("is-far"); return { el: el, at: scenes.indexOf(el) }; });
 
@@ -127,6 +139,9 @@
         m.body.setAttribute("transform", "scale(" + (q.x < o.x ? -1 : 1) + " 1)");
       });
     }
+    films.forEach(function (f) {
+      if (Math.abs(at - f.at) > .5 && !f.video.paused && !document.fullscreenElement && !f.video.webkitDisplayingFullscreen) f.video.pause();
+    });
     if (calm) return;
     plays.forEach(function (p) {
       var off = Math.abs(at - p.at);

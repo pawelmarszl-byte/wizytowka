@@ -27,6 +27,7 @@ LOCAL_DIR = Path(__file__).resolve().parent.parent / ".galeria-web"
 MAPS_DIR = Path(__file__).resolve().parent / "maps"
 INDEX = "index.json"
 OLD = "dawniej/"  # sub-folder of an album with historical photos
+FILM = "film/"    # sub-folder with films; in the index a film is listed as its poster plus "film": true
 COOKIE = "galeria"
 INDEX_TTL = 60          # seconds the album list is kept in memory
 LINK_WINDOW = 6 * 3600  # links stay identical for this long, so the browser can cache the photos
@@ -105,7 +106,7 @@ class R2Store:
     def _call(self, method: str, key: str, data: bytes | None = None, headers: dict | None = None) -> bytes:
         url = self._sign(method, key, datetime.now(timezone.utc), 300)
         req = urllib.request.Request(url, data=data, method=method, headers={"User-Agent": "galeria", **(headers or {})})
-        with urllib.request.urlopen(req, timeout=60 if data else 10) as resp:
+        with urllib.request.urlopen(req, timeout=max(60, len(data) / 50_000) if data else 10) as resp:
             return resp.read()
 
     def get(self, key: str) -> bytes | None:
@@ -160,6 +161,7 @@ class Fact:
     scene: str = ""  # an animated scene to go with it: "najazd" or "barszcz"
     map: dict | None = None  # a closer look at a region, see region_of()
     photos: tuple[Photo, ...] = ()  # small photos next to the text, instead of a screen of their own
+    film: Photo | None = None  # the poster; the film itself is "<key>.mp4"
 
 
 @dataclass(frozen=True)
@@ -289,11 +291,14 @@ def album_from(slug: str, a: dict) -> Album:
     """An album is one chapter, or a story in chapters when its folder has an opis.json (see tools/galeria.py)."""
     story = a.get("story") or {}
     captions, stops = story.get("podpisy", {}), story.get("przystanki", [])
-    photos, old = [], {}
+    photos, old, films = [], {}, {}
     for name, p in a["photos"].items():
         stem = name.rsplit(".", 1)[0]
         if stem.startswith(OLD):
             old[stem.removeprefix(OLD)] = p
+            continue
+        if stem.startswith(FILM):
+            films[stem.removeprefix(FILM)] = Photo(p["key"], p["w"], p["h"])
             continue
         photos.append((stem, Photo(p["key"], p["w"], p["h"], captions.get(stem, ""), local_time(p, story.get("strefa", "")))))
     photos.sort(key=lambda sp: (sp[1].taken or datetime.max, sp[1].key))
@@ -306,7 +311,8 @@ def album_from(slug: str, a: dict) -> Album:
                for o in stop.get("dawniej", ()) if (p := old.get(o["plik"]))]
         return out + [(f.get("po", ""), Fact(f["haslo"], f["tekst"], f.get("scena", ""),
                                              region_of(f["mapa"], story.get("mapa")) if "mapa" in f else None,
-                                             tuple(named[n] for n in f.get("zdjecia", ()) if n in named))) for f in stop.get("ciekawostki", ())]
+                                             tuple(named[n] for n in f.get("zdjecia", ()) if n in named), films.get(f.get("film"))))
+                      for f in stop.get("ciekawostki", ()) if "film" not in f or f["film"] in films]
 
     groups: list[list[tuple[str, Photo]]] = [[] for _ in stops] or [photos]
     if stops:
@@ -324,7 +330,7 @@ def album_from(slug: str, a: dict) -> Album:
 def albums_from(index: dict) -> list[Album]:
     """Newest folder first ("2026-08 Gruzja" before "2025-02 Francja"); photos in the order they were taken."""
     return [album_from(slug, a) for slug, a in sorted(index.items(), key=lambda kv: kv[1]["folder"], reverse=True)
-            if any(not name.startswith(OLD) for name in a["photos"])]
+            if any(not name.startswith((OLD, FILM)) for name in a["photos"])]
 
 
 class Gallery:
@@ -350,10 +356,17 @@ class Gallery:
     def url(self, photo: Photo, size: str) -> str:
         return self.store.url(f"{photo.key}-{size}.webp")
 
+    def film_url(self, poster: Photo) -> str:
+        return self.store.url(f"{poster.key}.mp4")
+
     def local_file(self, key: str) -> Path | None:
-        """Path of a photo served from disk; only files the index knows about."""
-        if isinstance(self.store, LocalStore) and any(
-                key in (f"{p.key}-s.webp", f"{p.key}-l.webp") for a in self.albums()
-                for p in (*a.photos, *(s for c in a.chapters for s in c.scenes if isinstance(s, Photo)))):
-            return self.store.root / key
+        """Path of a photo or film served from disk; only files the index knows about."""
+        if not isinstance(self.store, LocalStore):
+            return None
+        for a in self.albums():
+            scenes = [s for c in a.chapters for s in c.scenes]
+            films = [s.film for s in scenes if isinstance(s, Fact) and s.film]
+            photos = (*a.photos, *films, *(s for s in scenes if isinstance(s, Photo)))
+            if any(key in (f"{p.key}-s.webp", f"{p.key}-l.webp") for p in photos) or any(key == f"{p.key}.mp4" for p in films):
+                return self.store.root / key
         return None

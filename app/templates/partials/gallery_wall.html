@@ -57,6 +57,12 @@
       <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p><small>Mapa: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, wysokości: Mapzen, SRTM</small></div>
       {{ region(p.map) }}
     </div>
+    {% elif p.film %}
+    <div class="scene is-film" data-film style="--ar: {{ '%.3f' | format(p.film.w / p.film.h) }}">
+      <div class="raid-words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p></div>
+      <div class="screen"><video src="{{ gallery.film_url(p.film) }}" poster="{{ gallery.url(p.film, 'l') }}" width="{{ p.film.w }}" height="{{ p.film.h }}" controls preload="none" playsinline aria-label="Film: {{ p.title }}"></video>
+        <button type="button" class="again" hidden>▶ Obejrzyj film</button></div>
+    </div>
     {% elif p.scene in ("najazd", "barszcz") %}
     <div class="scene is-raid" data-play>
       <div class="raid-words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p><button type="button" class="again" hidden>Jeszcze raz</button></div>

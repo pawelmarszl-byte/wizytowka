@@ -133,6 +133,32 @@ class GalleryTest(unittest.TestCase):
         self.sync()
         self.assertEqual(albums_from(read_index(self.remote))[0].intro, "Dwa tygodnie.")
 
+    def test_film(self):
+        folder = self.originals / "2026-08 Gruzja"
+        (folder / "film").mkdir()
+        (folder / "film" / "droga.mp4").write_bytes(b"0123456789")
+        story = json.loads(json.dumps(self.STORY))
+        story["przystanki"][0]["ciekawostki"] = [{"haslo": "Droga", "tekst": "x", "film": "droga"}]
+        (folder / "opis.json").write_text(json.dumps(story), encoding="utf-8")
+        self.sync()  # no poster yet: left out, the rest of the album is fine
+        self.assertNotIn("Droga", [getattr(s, "title", "") for s in albums_from(read_index(self.remote))[0].chapters[0].scenes])
+        Image.new("RGB", (1920, 1080)).save(folder / "film" / "droga.jpg", "JPEG")
+        self.assertEqual(self.sync(), (1, 0, 0))
+        album = albums_from(read_index(self.remote))[0]
+        film = next(s.film for s in album.chapters[0].scenes if getattr(s, "film", None))
+        self.assertEqual(len(album.photos), 2)  # not counted as a photo
+        self.assertEqual((self.remote.root / f"{film.key}.mp4").read_bytes(), b"0123456789")
+        url = self.local.url(f"{film.key}.mp4")
+        self.assertEqual(self.c.get(url).status_code, 404)  # not without login
+        with mock.patch.object(main, "gallery", Gallery(self.local)):
+            self.login()
+            self.assertIn(url, self.c.get("/galeria/2026-08-gruzja").text)
+            part = self.c.get(url, headers={"Range": "bytes=2-4"})
+            self.assertEqual((part.status_code, part.content, part.headers["content-type"]), (206, b"234", "video/mp4"))
+        (folder / "film" / "droga.mp4").write_bytes(b"new")  # a new cut replaces the old one
+        self.assertEqual(self.sync(), (1, 1, 0))
+        self.assertEqual(len(list(self.remote.root.rglob("*.mp4"))), 1)
+
     def test_dates(self):
         at = lambda text: local_time({"taken": text}, "")  # noqa: E731
         self.assertEqual(polish_dates([at("2026:08:25 10:00:00"), None, at("2026:08:27 10:00:00")]), "25–27 sierpnia")

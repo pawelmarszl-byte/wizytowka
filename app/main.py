@@ -189,7 +189,7 @@ def gallery_photo(request: Request, key: str):
     path = gallery.local_file(key) if is_logged_in(request.cookies.get(GALLERY_COOKIE)) else None
     if path is None:
         return Response(status_code=404)
-    return FileResponse(path, media_type="image/webp", headers={"Cache-Control": "private, max-age=31536000, immutable"})
+    return FileResponse(path, media_type="video/mp4" if key.endswith(".mp4") else "image/webp", headers={"Cache-Control": "private, max-age=31536000, immutable"})
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)

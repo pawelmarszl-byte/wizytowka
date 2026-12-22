@@ -12,9 +12,11 @@ An optional opis.json in the album folder turns the album into a story with a ma
 "punkt" = [lat, lon], optional "przez" = points on the way "etykieta" = label offset,
 "drobna" = no label on a phone, "ciekawostki" = facts: "haslo", "tekst", "po" = photo it comes after,
 "scena": "najazd" (raid) or "barszcz" (hogweed) = with that animation, "mapa" = zoom in on a regional map from app/maps/,
-"zdjecia" = photos shown small beside the text;
+"zdjecia" = photos shown small beside the text, "film" = a film from the sub-folder film/ on a screen of its own;
 "dawniej" = historical photos from the sub-folder dawniej/: "plik" without the extension, "podpis", "kredyt", "po"), "podpisy" (file name without
 the extension -> caption). It is uploaded with the album list, never committed.
+
+A film is two files with the same name in the sub-folder film/: name.mp4 (H.264, uploaded as it is) and name.jpg, its poster.
 """
 from __future__ import annotations
 
@@ -32,7 +34,7 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.gallery import INDEX, OLD, LocalStore, album_from, r2_from_env, read_index  # noqa: E402
+from app.gallery import FILM, INDEX, OLD, LocalStore, album_from, r2_from_env, read_index  # noqa: E402
 from app.offclock import web_name  # noqa: E402
 
 ORIGINALS = ROOT / "Galeria"
@@ -62,7 +64,7 @@ def save_index(store, index: dict) -> None:
 
 
 def files_of(photo: dict) -> list[str]:
-    return [f"{photo['key']}-{tag}.webp" for tag, _, _ in SIZES]
+    return [f"{photo['key']}-{tag}.webp" for tag, _, _ in SIZES] + ([f"{photo['key']}.mp4"] if photo.get("film") else [])
 
 
 def clock(im: Image.Image) -> dict:
@@ -110,22 +112,35 @@ def scan(originals: Path, local: LocalStore) -> dict:
             print(f"!! {folder.name}: taki sam adres jak inny album, pomijam (zmień nazwę folderu)")
             continue
         known, photos = old.get(slug, {}).get("photos", {}), {}
-        old_photos = folder / OLD
-        files = [*folder.iterdir(), *(old_photos.iterdir() if old_photos.is_dir() else ())]
+        files = [f for sub in (folder, folder / OLD, folder / FILM) if sub.is_dir() for f in sub.iterdir()]
         for f in sorted(p for p in files if p.is_file()):
             name = f.relative_to(folder).as_posix()  # "DSCF1.jpg" or "dawniej/omalo.jpg"
             if f.name == STORY:
+                continue
+            film = f.with_suffix(".mp4") if name.startswith(FILM) else None
+            if film and f.suffix.lower() == ".mp4":
+                if not any(f.with_suffix(s).is_file() for s in SUFFIXES):
+                    print(f"!! {folder.name}/{name}: brak okładki {f.stem}.jpg, pomijam")
+                continue
+            if film and not film.is_file():
+                print(f"!! {folder.name}/{name}: brak filmu {film.name}, pomijam")
                 continue
             if f.suffix.lower() not in SUFFIXES:
                 print(f"!! {folder.name}/{f.name}: nieobsługiwany format, pomijam (zapisz jako JPG)")
                 continue
             stat = f.stat()
-            version = hashlib.sha256(f"{f.name}|{stat.st_size}|{int(stat.st_mtime)}".encode()).hexdigest()[:10]
+            about = f"{f.name}|{stat.st_size}|{int(stat.st_mtime)}"
+            if film:
+                about += f"|{film.stat().st_size}|{int(film.stat().st_mtime)}"
+            version = hashlib.sha256(about.encode()).hexdigest()[:10]
             key = f"{slug}/{web_name(f.name)}-{version}"
             photo = known.get(name)
             if not (photo and photo["key"] == key and all((local.root / n).is_file() for n in files_of(photo))):
                 try:
                     photo = convert(f, key, local)
+                    if film:
+                        local.put(f"{key}.mp4", film.read_bytes(), "video/mp4")
+                        photo["film"] = True
                 except OSError as err:
                     print(f"!! {folder.name}/{f.name}: nie da się otworzyć, pomijam ({err})")
                     # keep the version already shown, if any
@@ -166,7 +181,7 @@ def publish(current: dict, store, source: LocalStore, remove: bool) -> tuple[int
     if store is not source:
         for i, photo in enumerate(added, 1):
             for name in files_of(photo):
-                store.put(name, source.get(name), "image/webp")
+                store.put(name, source.get(name), "video/mp4" if name.endswith(".mp4") else "image/webp")
             print(f"\rWysyłanie: {i}/{len(added)}", end="\n" if i == len(added) else "", flush=True)
     if after != before:
         save_index(store, after)
