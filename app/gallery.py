@@ -29,6 +29,7 @@ INDEX = "index.json"
 OLD = "dawniej/"  # sub-folder of an album with historical photos
 FILM = "film/"    # sub-folder with films; in the index a film is listed as its poster plus "film": true
 COOKIE = "galeria"
+STYLES = ("mozaika",)  # looks an album can ask for with "styl"; without one it is cut paper
 INDEX_TTL = 60          # seconds the album list is kept in memory
 LINK_WINDOW = 6 * 3600  # links stay identical for this long, so the browser can cache the photos
 
@@ -158,7 +159,7 @@ class Photo:
 class Fact:
     title: str
     text: str
-    scene: str = ""  # a drawn scene to go with it: "najazd", "barszcz", "wieza" or "ogniska"
+    scene: str = ""  # a drawn scene to go with it: "najazd", "barszcz", "wieza", "ogniska", "budowa", "kwartal" or "kolumb"
     map: dict | None = None  # a closer look at a region, see region_of()
     photos: tuple[Photo, ...] = ()  # small photos next to the text, instead of a screen of their own
     film: Photo | None = None  # the poster; the film itself is "<key>.mp4"
@@ -194,6 +195,7 @@ class Album:
     dates: str = ""
     map: dict | None = None
     cover: Photo | None = None
+    style: str = ""
 
 
 MONTHS = ("stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września",
@@ -267,6 +269,9 @@ def map_of(story: dict) -> dict | None:
         return None
 
     def xy(point) -> tuple[float, float]:
+        if "matrix" in m:  # a turned map: x = a * lon + b * lat + c, y = d * lon + e * lat + f
+            a, b, c, d, e, f = m["matrix"]
+            return a * point[1] + b * point[0] + c, d * point[1] + e * point[0] + f
         return m["pad"] + (point[1] - m["lon"]) * m["kx"], m["pad"] + (m["lat"] - point[0]) * m["ky"]
 
     stops, legs = [], []
@@ -278,7 +283,8 @@ def map_of(story: dict) -> dict | None:
         dx, dy, anchor = s.get("etykieta", (14, 8, "start"))
         stops.append({"name": s["nazwa"], "x": round(x), "y": round(y), "dx": dx, "dy": dy, "anchor": anchor,
                       "minor": bool(s.get("drobna")), "back": bool(stops) and list(s["punkt"]) == list(start["punkt"])})
-    return {"width": m["width"], "height": m["height"], "path": m["path"], "stops": stops, "legs": legs}
+    return {"width": m["width"], "height": m["height"], "path": m["path"], "stops": stops, "legs": legs,
+            **{k: m[k] for k in ("parks", "streets", "roads") if k in m}}
 
 
 def read_index(store) -> dict:
@@ -317,14 +323,15 @@ def album_from(slug: str, a: dict) -> Album:
     groups: list[list[tuple[str, Photo]]] = [[] for _ in stops] or [photos]
     if stops:
         for stem, p in photos:  # a photo belongs to the last stop that had begun by then
-            day = f"{p.taken:%Y-%m-%d}" if p.taken else "9999"
+            day = f"{p.taken:%Y-%m-%d %H:%M}" if p.taken else "9999"  # "od" is a day, or a day and time
             groups[max((i for i, s in enumerate(stops) if s["od"] <= day), default=0)].append((stem, p))
     chapters = tuple(Chapter(s.get("nazwa", ""), s.get("tekst", ""), s.get("motyw", "las"), tuple(p for _, p in g),
                              polish_dates([p.taken for _, p in g]) if stops else "", scenes_of([sp for sp in g if sp[0] not in beside], extras_of(s)))
                      for s, g in zip(stops or [{}], groups))
     return Album(slug, a["title"], tuple(p for c in chapters for p in c.photos), chapters, story.get("wstep", ""),
                  polish_dates([p.taken for _, p in photos]) if stops else "", map_of(story) if stops else None,
-                 named.get(story.get("okladka")) or (photos[0][1] if photos else None))
+                 named.get(story.get("okladka")) or (photos[0][1] if photos else None),
+                 story["styl"] if story.get("styl") in STYLES else "")
 
 
 def albums_from(index: dict) -> list[Album]:

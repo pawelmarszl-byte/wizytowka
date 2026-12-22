@@ -3,7 +3,9 @@
 {% from "partials/gallery_region.html" import region %}
 {% from "partials/gallery_beacons.html" import beacons %}
 {% import "partials/gallery_scenery.html" as scenery %}
-{{ scenery }}
+{% import "partials/gallery_mosaic.html" as mosaic %}
+{% set tiles = album.style == "mozaika" %}
+{% if tiles %}{% include "partials/gallery_tiles.html" %}{% else %}{{ scenery }}{% endif %}
 <svg class="defs" aria-hidden="true" focusable="false"><filter id="rough" color-interpolation-filters="sRGB" x="-3%" y="-3%" width="106%" height="106%">
   <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="8"/></filter></svg>
 
@@ -17,7 +19,9 @@
         {% if album.intro %}<p>{{ album.intro }}</p>{% endif %}
         <p class="cue" aria-hidden="true">Przewijaj <span>→</span></p>
       </div>
-      {% if album.map %}
+      {% if tiles %}
+      <div class="stage is-tiles"><canvas id="shards" role="img" aria-label="Mozaika: zielona papuga na tle wież i słońca. Przejedź po niej, a kafle się rozsypią."></canvas></div>
+      {% elif album.map %}
       <div class="stage">{{ route(album.map, true, 0) }}
         <canvas id="model" role="img" aria-label="Czerwona Toyota 4Runner, model 3D. Przeciągnij, żeby obrócić." hidden></canvas></div>
       {% else %}{{ motif("las") }}{% endif %}
@@ -27,7 +31,7 @@
   {% set n = namespace(i=0) %}
   {% for c in album.chapters %}
   {% set stop = loop.index %}
-  {% set place = c.motif if c.motif in scenery.SCENERY else "" %}
+  {% set place = c.motif if c.motif in scenery.SCENERY and not tiles else "" %}
   {% set k = namespace(i=-1) %}
   <section class="chapter ground-{{ loop.index0 % 4 }}{{ ' place-' ~ place if place }}" id="etap-{{ stop }}">
     <div class="ridge ridge-far" data-depth=".35"></div><div class="ridge" data-depth=".12"></div>
@@ -37,14 +41,16 @@
         <h2>{{ c.title }}</h2>
         {% if c.dates %}<p class="when">{{ c.dates }}</p>{% endif %}
         <p>{{ c.text }}</p>
+        {% if tiles and stop == 1 and album.map %}<small class="credit">Mapa: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small>{% endif %}
       </div>
-      {{ motif(c.motif) }}
-      {% if album.map %}{{ route(album.map, true, stop) }}{% endif %}
+      {{ mosaic.motif(c.motif) if tiles else motif(c.motif) }}
+      {% if album.map %}{{ route(album.map, true, stop, tiles) }}{% endif %}
     </div>
     {% endif %}
     {% for p in c.scenes %}{% set k.i = k.i + 1 %}
     {% if p.key is defined %}{% if not p.credit %}{% set n.i = n.i + 1 %}{% endif %}
     <figure class="scene is-photo{{ ' is-tall' if p.h > p.w }}{{ ' is-old' if p.credit }}" style="--ar: {{ '%.3f' | format(p.w / p.h) }}; --tilt: {{ [-0.6, 0.5, -0.4, 0.7][n.i % 4] }}deg">
+      {% if tiles %}{{ mosaic.rosette(k.i + stop, 'right' if k.i % 2 else 'left') }}{% endif %}
       {% if place %}{{ scenery.decor(place, k.i, 'right' if k.i % 2 and p.h <= p.w else 'left') }}{% endif %}
       <a class="sheet" href="{{ gallery.url(p, 'l') }}" data-photo data-caption="{{ p.caption }}" data-when="{{ p.when if album.dates else '' }}">
         <img src="{{ gallery.url(p, 'l') }}" alt="{{ p.caption or (album.title ~ ', zdjęcie ' ~ n.i) }}" width="{{ p.w }}" height="{{ p.h }}"
@@ -64,6 +70,19 @@
       <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p></div>
       {% include "partials/gallery_tower.html" %}
     </div>
+    {% elif p.scene == "budowa" %}
+    <div class="scene is-region is-works" data-years>
+      <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p>
+        <div class="years"><output><b>{{ mosaic.YEARS[-1][0] }}</b> <span>{{ mosaic.YEARS[-1][1] }}</span></output>
+          <input type="range" min="0" max="{{ mosaic.YEARS | length - 1 }}" value="{{ mosaic.YEARS | length - 1 }}" aria-label="Rok budowy" hidden>
+          <ol class="sr-only">{% for y, what in mosaic.YEARS %}<li>{{ y }}: {{ what }}</li>{% endfor %}</ol></div></div>
+      {{ mosaic.building() }}
+    </div>
+    {% elif p.scene in ("kwartal", "kolumb") %}
+    <div class="scene is-region is-works">
+      <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p></div>
+      {{ mosaic.block() if p.scene == "kwartal" else mosaic.columbus() }}
+    </div>
     {% elif p.map %}
     <div class="scene is-region" data-zoom>
       <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p><small>Mapa: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, wysokości: Mapzen, SRTM</small></div>
@@ -81,7 +100,7 @@
       <div class="raid">{% if p.scene == "barszcz" %}{% include "partials/gallery_hogweed.html" %}{% else %}{% include "partials/gallery_raid.html" %}{% endif %}</div>
     </div>
     {% else %}
-    <div class="scene is-fact">{% if place %}{{ scenery.decor(place, k.i, 'left') }}{{ scenery.decor(place, k.i + 1, 'right') }}{% endif %}<div class="fact{{ ' has-photos' if p.photos }}"><h3>{{ p.title }}</h3><p>{{ p.text }}</p>
+    <div class="scene is-fact">{% if tiles %}{{ mosaic.rosette(k.i + stop, 'left') }}{{ mosaic.rosette(k.i + stop + 1, 'right') }}{% endif %}{% if place %}{{ scenery.decor(place, k.i, 'left') }}{{ scenery.decor(place, k.i + 1, 'right') }}{% endif %}<div class="fact{{ ' has-photos' if p.photos }}"><h3>{{ p.title }}</h3><p>{{ p.text }}</p>
       {% if p.photos %}<div class="snaps">{% for q in p.photos %}<a href="{{ gallery.url(q, 'l') }}" data-photo data-caption="{{ q.caption }}" data-when="{{ q.when }}"><img src="{{ gallery.url(q, 's') }}" alt="{{ q.caption or p.title }}" width="{{ q.w }}" height="{{ q.h }}" loading="lazy" decoding="async" draggable="false"></a>{% endfor %}</div>{% endif %}</div></div>
     {% endif %}
     {% endif %}
@@ -91,13 +110,13 @@
 </main>
 
 <div class="road" aria-hidden="true"><i></i>
-  <div id="car"><svg viewBox="0 0 150 82"><path class="m-red" d="M6 62 8 40 34 34 50 10 108 8 122 32 144 38 146 62Z"/><path class="m-paper" d="M44 32 56 16 78 15 78 32ZM84 15 104 14 115 31 84 32Z"/>
+  <div id="car">{% if tiles %}<svg viewBox="-84 -58 150 96">{{ mosaic.bird() }}</svg>{% else %}<svg viewBox="0 0 150 82"><path class="m-red" d="M6 62 8 40 34 34 50 10 108 8 122 32 144 38 146 62Z"/><path class="m-paper" d="M44 32 56 16 78 15 78 32ZM84 15 104 14 115 31 84 32Z"/>
     <path class="m-ink" d="M48 4 108 2 108 8 48 10Z"/><path class="m-sun" d="M136 40 146 42 146 50 136 49Z"/>
-    {% for x in (38, 116) %}<g transform="translate({{ x }} 62)"><g class="wheel"><circle r="17"/><path d="M0-9V9M-9 0H9"/></g></g>{% endfor %}</svg></div>
+    {% for x in (38, 116) %}<g transform="translate({{ x }} 62)"><g class="wheel"><circle r="17"/><path d="M0-9V9M-9 0H9"/></g></g>{% endfor %}</svg>{% endif %}</div>
 </div>
 
 <nav class="dock" aria-label="Etapy i albumy">
-  {% if album.map %}{{ route(album.map, false) }}{% endif %}
+  {% if album.map %}{{ route(album.map, false, -1, tiles) }}{% endif %}
   <ol>
     <li class="is-here"><a href="#etap-0">{{ album.map.stops[0].name if album.map else album.title }}</a></li>
     {% for c in album.chapters if c.title %}<li><a href="#etap-{{ loop.index }}">{{ c.title }}</a>{% if c.dates %} <small>{{ c.dates }}</small>{% endif %}</li>{% endfor %}

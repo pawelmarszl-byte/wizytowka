@@ -7,11 +7,12 @@ Every folder in Galeria/ is an album; a leading date ("2026-08 Gruzja") sets the
 gets two uncropped WebP copies without metadata (so without GPS position): long edge 900 and 2000 px. The copies are
 kept in .galeria-web/ and, when .env holds the R2_* keys, uploaded to the R2 bucket. Originals stay on this computer.
 
-An optional opis.json in the album folder turns the album into a story with a map: "wstep", "okladka" (cover photo), "strefa" (local time, e.g.
-"+04:00"), "mapa" (a file in app/maps/), "start" and "przystanki" (stops: "nazwa", "od" = first day, "tekst", "motyw",
+An optional opis.json in the album folder turns the album into a story with a map: "wstep", "okladka" (cover photo), "styl" ("mozaika" = broken tiles instead of cut paper), "strefa" (local time, e.g.
+"+04:00"), "mapa" (a file in app/maps/), "start" and "przystanki" (stops: "nazwa", "od" = first day, or day and time "2026-11-06 14:00", "tekst", "motyw",
 "punkt" = [lat, lon], optional "przez" = points on the way "etykieta" = label offset,
 "drobna" = no label on a phone, "ciekawostki" = facts: "haslo", "tekst", "po" = photo it comes after,
-"scena": "najazd" (raid), "barszcz" (hogweed), "wieza" (a tower cut open) or "ogniska" (signal fires, needs "mapa") = with that picture, "mapa" = zoom in on a regional map from app/maps/,
+"scena": "najazd" (raid), "barszcz" (hogweed), "wieza" (a tower cut open), "ogniska" (signal fires, needs "mapa"),
+"budowa" (the Sagrada Família year by year), "kwartal" (a block of the Eixample) or "kolumb" (where Columbus points) = with that picture; the last three need "styl", "mapa" = zoom in on a regional map from app/maps/,
 "zdjecia" = photos shown small beside the text, "film" = a film from the sub-folder film/ on a screen of its own;
 "dawniej" = historical photos from the sub-folder dawniej/: "plik" without the extension, "podpis", "kredyt", "po"), "podpisy" (file name without
 the extension -> caption). It is uploaded with the album list, never committed.

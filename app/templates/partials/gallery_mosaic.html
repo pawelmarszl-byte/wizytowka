@@ -1,0 +1,109 @@
+{# Drawings for albums with "styl": "mozaika": flat shapes filled with broken tiles (patterns in gallery_tiles.html). #}
+{% macro t(c, d, s="f") %}<path class="edge" fill="url(#{{ s }}-{{ c }})" d="{{ d }}"/>{% endmacro %}
+{% macro spire(x, w, h, c="stone", top="sun", y=420) %}
+{{ t(c, "M%s %sL%s %sQ%s %s %s %sQ%s %s %s %sL%s %sZ" | format(x - w, y, x - w * 0.86, y - h * 0.5, x - w * 0.6, y - h * 0.86, x, y - h, x + w * 0.6, y - h * 0.86, x + w * 0.86, y - h * 0.5, x + w, y)) }}
+{% for k in range(4) %}<path class="slit" d="M{{ x - w * 0.42 }} {{ y - h * (0.24 + k * 0.13) }}h{{ w * 0.26 }}v{{ -h * 0.075 }}h{{ -w * 0.26 }}ZM{{ x + w * 0.16 }} {{ y - h * (0.24 + k * 0.13) }}h{{ w * 0.26 }}v{{ -h * 0.075 }}h{{ -w * 0.26 }}Z"/>{% endfor %}
+<circle class="edge" fill="url(#f-{{ top }})" cx="{{ x }}" cy="{{ y - h - 4 }}" r="{{ w * 0.42 }}"/>{% endmacro %}
+
+{# The guide: a monk parakeet, the green parrot of Barcelona's parks. Facing right, about 120 x 80 around 0 0. #}
+{% macro bird() %}<g class="bird"><path class="b-tail" d="M-22 6-78 22-74 30-18 18Z"/><path class="b-body" d="M-30 10C-26-14 0-24 24-24 40-24 50-14 48-2 46 14 26 24 4 24-12 24-24 20-30 10Z"/>
+  <path class="b-face" d="M28-22C42-24 51-14 49-2 46 10 34 14 26 12 32 0 24-12 28-22Z"/><path class="b-beak" d="M47-12C58-12 61-4 56 5 52 2 48 0 47-2Z"/><circle class="b-eye" cx="38" cy="-10" r="3.4"/>
+  <g class="b-wing"><path class="b-body2" d="M20-8C8-40-22-52-50-50-44-28-24 2 8 8Z"/><path class="b-blue" d="M-50-50C-40-30-24-10-6 0L-14 4C-34-6-48-26-56-46Z"/></g></g>{% endmacro %}
+
+{# One picture per stop. Box: 0 0 600 420, standing on the bottom. #}
+{% macro motif(name) %}
+<svg class="motif" viewBox="0 0 600 420" aria-hidden="true" focusable="false">
+{% if name == "gotyk" %}
+  {{ spire(130, 40, 288) }}{{ spire(470, 40, 288) }}{{ spire(300, 58, 384) }}
+  {{ t("stone", "M60 430V300L130 250 200 300 300 214 400 300 470 250 540 300V430Z") }}
+  <circle class="edge" fill="url(#f-blue)" cx="300" cy="284" r="32"/><path class="petals" d="M300 254V314M270 284H330M279 263 321 305M321 263 279 305"/>
+  {{ t("night", "M250 430V382Q256 342 300 330 344 342 350 382V430Z") }}{{ t("red", "M104 430V360Q130 316 156 360V430ZM444 430V360Q470 316 496 360V430Z") }}
+{% elif name == "pedrera" %}
+  {{ t("stone", "M20 430V150Q70 104 130 132T260 118 390 132 510 110Q560 104 584 150V430Z", "t") }}
+  {{ t("white", "M112 132Q104 70 132 44 160 70 152 128ZM282 120Q270 40 304 16 338 40 326 122ZM452 122Q444 66 470 42 498 66 490 118Z") }}
+  {% for y in (186, 262, 338) %}{% for x in (92, 208, 326, 444) %}{{ t("night", "M%s %sq34-22 66 0v38q-34 12-66 0Z" | format(x, y)) }}<path class="iron" d="M{{ x - 8 }} {{ y + 40 }}q18-14 28 2t26-2 28 0"/>{% endfor %}{% endfor %}
+  <path class="wave" d="M20 170Q90 140 160 168T310 164 460 168 584 160M20 246Q90 222 160 246T310 242 460 246 584 238M20 322Q90 298 160 322T310 318 460 322 584 314"/>
+{% elif name == "sagrada" %}
+  {{ spire(300, 62, 404, "stone", "white") }}{{ spire(200, 38, 300, "stone", "red") }}{{ spire(400, 38, 300, "stone", "red") }}{{ spire(120, 36, 262, "stone", "sun") }}{{ spire(480, 36, 262, "stone", "sun") }}
+  {{ t("white", "M70 430 300 214 530 430Z") }}{{ t("blue", "M240 430Q244 340 300 304 356 340 360 430Z") }}
+{% elif name == "jaszczurka" %}
+  {{ t("white", "M0 430V384H600V430ZM60 384V346H540V384Z") }}
+  {{ t("blue", "M560 344C590 270 540 214 480 236 440 252 452 296 484 290 470 312 430 310 412 282 380 236 300 214 226 236L170 238C120 226 66 252 48 284 70 306 120 316 168 304 178 326 164 342 142 344H214C224 330 226 318 226 308 280 318 330 314 356 306 372 322 366 340 350 344H432C444 336 440 322 432 314 480 330 530 330 560 344Z", "t") }}
+  {{ t("sun", "M206 240C240 252 330 238 398 270 380 236 300 214 226 236Z") }}{{ t("green", "M250 246q14-12 26 0-12 12-26 0ZM300 250q14-12 26 0-12 12-26 0ZM346 262q14-12 26 0-12 12-26 0Z") }}
+  <circle class="edge" fill="#fffdf7" cx="112" cy="254" r="17"/><circle class="ink" cx="108" cy="254" r="7"/><path class="smile" d="M58 286Q100 296 148 282"/>
+{% elif name == "latarnia" %}
+  {{ t("red", "M20 430V120H190V430Z", "t") }}{{ t("sun", "M410 430V80H584V430Z", "t") }}
+  {% for x, y in [(60, 160), (120, 160), (60, 262), (120, 262), (446, 122), (516, 122), (446, 230), (516, 230)] %}{{ t("night", "M%s %sh36v62h-36Z" | format(x, y)) }}<path class="iron" d="M{{ x - 8 }} {{ y + 62 }}h52M{{ x - 4 }} {{ y + 62 }}v-18M{{ x + 18 }} {{ y + 62 }}v-18M{{ x + 40 }} {{ y + 62 }}v-18"/>{% endfor %}
+  <path class="iron" d="M190 150Q300 220 410 124"/>{% for x, y, c in [(228, 172, "blue"), (268, 183, "sun"), (308, 182, "red"), (348, 170, "sea"), (384, 144, "white")] %}{{ t(c, "M%s %sh24l-12 34Z" | format(x - 12, y)) }}{% endfor %}
+  {{ t("green", "M258 330Q222 290 262 262 268 226 300 226 334 226 340 262 380 290 342 330Z") }}{{ t("stone", "M288 430V326H312V430Z") }}
+{% elif name == "batllo" %}
+  {{ t("sea", "M90 430V170H510V430Z", "t") }}{{ t("blue", "M70 176Q90 84 190 66 300 10 420 74 510 100 530 176 420 132 300 150 170 132 70 176Z", "t") }}
+  <path class="scales" d="M110 140q18-22 36 0 18-26 36-6 18-28 36-4 18-28 36-2 18-28 36 0 18-26 36 2 18-24 36 6 18-20 36 4 18-12 32 12"/>
+  {% for x, y in [(130, 196), (236, 196), (342, 196), (448, 196), (183, 270), (289, 270), (395, 270)] %}{{ t("night", "M%s %sh32v40h-32Z" | format(x, y - 4)) }}{{ t("white", "M%s %sq26-22 52 0 4 26-12 30h-28q-16-4-12-30Z" | format(x - 10, y + 32)) }}<circle class="ink" cx="{{ x + 5 }}" cy="{{ y + 42 }}" r="6"/><circle class="ink" cx="{{ x + 27 }}" cy="{{ y + 42 }}" r="6"/>{% endfor %}
+  {{ t("stone", "M90 430V360Q130 330 170 360T250 360 330 360 410 360 510 356V430H470Q452 380 430 430H370Q350 380 330 430H270Q250 380 230 430H170Q150 380 130 430Z") }}
+{% elif name == "port" %}
+  {{ t("sea", "M0 430V356Q50 336 100 356T200 356 300 356 400 356 500 356 600 356V430Z", "t") }}
+  {{ t("red", "M250 352 226 292H500L470 352Z") }}{{ t("white", "M352 284V90Q452 170 476 284ZM340 284V130Q270 200 250 284Z", "t") }}<path class="mast" d="M346 294V76"/>{{ t("sun", "M346 76 392 90 346 104Z") }}
+  {{ t("stone", "M96 360Q112 250 100 150H124Q136 250 126 360Z") }}{{ t("green", "M112 150Q60 96 10 134 50 128 112 162 40 156 20 210 70 176 114 164 96 214 116 244 128 200 118 164 170 176 200 214 190 160 118 156 180 122 214 142 176 90 112 150Z") }}
+{% elif name == "kominy" %}
+  {{ t("green", "M0 430V330Q120 240 260 262T600 220V430Z", "t") }}
+  {% for x in (290, 390, 490) %}{{ t("red", "M%s 380 %s 74H%sL%s 380Z" | format(x - 26, x - 17, x + 17, x + 26), "f") }}{{ t("stone", "M%s 74 %s 50H%sL%s 74Z" | format(x - 24, x - 20, x + 20, x + 24)) }}{% endfor %}
+  {{ t("white", "M236 430V316H548V430Z") }}{% for x in (256, 312, 368, 424, 480) %}{{ t("night", "M%s 336h36v34h-36ZM%s 386h36v44h-36Z" | format(x, x)) }}{% endfor %}
+  {{ t("stone", "M30 350V286H52V270H70V286H92V270H110V286H132V270H150V286H172V350Z") }}
+{% elif name == "kopula" %}
+  {{ t("red", "M90 430V240H510V430Z", "t") }}{{ t("sun", "M190 240Q190 130 300 104 410 130 410 240Z", "t") }}{{ t("white", "M282 112 292 50H308L318 112Z") }}<path class="mast" d="M300 52V14M286 28H314"/>
+  {{ t("sea", "M96 240Q100 172 140 160 180 172 184 240ZM416 240Q420 172 460 160 500 172 504 240Z") }}
+  {% for x in (120, 200, 356, 436) %}{{ t("blue", "M%s 372V304Q%s 268 %s 304V372Z" | format(x, x + 22, x + 44)) }}{% endfor %}{{ t("night", "M262 430V340Q300 286 338 340V430Z") }}{{ t("white", "M80 252V232H520V252Z") }}
+{% else %}
+  {{ t("green", "M60 430Q20 300 140 280 160 180 280 200 400 150 440 260 580 280 540 430Z", "t") }}
+{% endif %}
+</svg>
+{% endmacro %}
+
+{# The ceiling of the hypostyle hall in Park Güell has round mosaics like these; they peek out from behind the photos. #}
+{% macro rosette(k, side) %}{% set c = [("blue", "sun", "white"), ("red", "white", "sea"), ("sea", "sun", "blue"), ("sun", "red", "white")][k % 4] %}
+<svg class="rosette is-{{ side }}" viewBox="-150 -150 300 300" aria-hidden="true" focusable="false"><circle class="edge" r="144" fill="url(#t-{{ c[0] }})"/>
+  {% for a in range(0, 360, 30 if k % 2 else 45) %}<path class="edge" fill="url(#f-{{ c[1] }})" transform="rotate({{ a }})" d="M0-46Q{{ 20 if k % 2 else 34 }}-84 0-126Q{{ -20 if k % 2 else -34 }}-84 0-46Z"/>{% endfor %}
+  <circle class="edge" r="44" fill="url(#f-{{ c[2] }})"/></svg>{% endmacro %}
+
+{# "budowa": the Sagrada Família growing from 1882 to 2026; mozaika.js moves the slider, without JS it is simply finished. Scale: 2.9 units a metre. #}
+{% set YEARS = [(1882, "Kamień węgielny. Rok później budowę przejmuje Gaudí."), (1926, "Gaudí ginie pod tramwajem. Gotowe jest mniej niż ćwierć kościoła."), (1930, "Stoją cztery wieże fasady Narodzenia."),
+  (1936, "Wojna domowa. Pracownia zniszczona, część planów przepada."), (1976, "Po drugiej stronie rosną wieże fasady Męki."), (2010, "Benedykt XVI konsekruje kościół, od dziś bazylikę."),
+  (2021, "Na wieży Marii zapala się gwiazda."), (2025, "162,91 metra: najwyższy kościół świata."), (2026, "172,5 metra. W lutym na wieży Jezusa staje krzyż.")] %}
+{% macro building() %}
+<svg class="works" viewBox="0 0 900 640" role="img" aria-label="Rysunek: Sagrada Família rośnie od 1882 do 2026 roku">
+  <circle class="edge" cx="760" cy="120" r="62" fill="url(#t-sun)"/>
+  <g class="grow" data-from="8"><path class="edge" fill="#fffdf7" d="M436 128V92H420V72H436V46H464V72H480V92H464V128Z"/></g>
+  <g class="grow" data-from="7">{{ spire(450, 66, 466, "stone", "white", 600) }}{{ spire(376, 38, 384, "stone", "sun", 600) }}{{ spire(524, 38, 384, "stone", "sun", 600) }}</g>
+  <g class="grow" data-from="6">{{ spire(590, 44, 400, "white", "white", 600) }}<path class="star" d="M590 158 598 184 624 176 606 196 624 216 598 208 590 234 582 208 556 216 574 196 556 176 582 184Z"/></g>
+  <g class="grow" data-from="5">{{ t("white", "M250 604V450L300 400 350 440 400 392 450 432 500 392 550 440 600 400 650 450V604Z", "t") }}{% for x in (290, 350, 410, 470, 530, 590) %}{{ t("blue", "M%s 560V490Q%s 462 %s 490V560Z" | format(x, x + 14, x + 28)) }}{% endfor %}</g>
+  <g class="grow" data-from="4">{{ spire(660, 27, 290, "stone", "red", 600) }}{{ spire(708, 29, 318, "stone", "red", 600) }}{{ spire(758, 29, 318, "stone", "red", 600) }}{{ spire(806, 27, 290, "stone", "red", 600) }}</g>
+  <g class="grow" data-from="2">{{ spire(94, 27, 290, "stone", "sun", 600) }}{{ spire(142, 29, 318, "stone", "sun", 600) }}{{ spire(192, 29, 318, "stone", "sun", 600) }}</g>
+  <g class="grow" data-from="1">{{ spire(240, 27, 290, "stone", "sun", 600) }}</g>
+  <g class="grow" data-from="0">{{ t("stone", "M330 604V566Q450 536 570 566V604Z") }}</g>
+  <g class="crane" data-until="8"><path class="iron" d="M856 604V250M776 262H890M856 250 800 262M856 250 880 262M790 262V320"/>{{ t("red", "M776 320h28v22h-28Z") }}</g>
+  <g class="blaze" data-only="3">{% for x, s in [(330, 1), (420, 1.5), (520, 1.2), (600, 0.8)] %}<path transform="translate({{ x }} 600) scale({{ s }})" class="edge" fill="url(#f-red)" d="M-34 0-40-46-18-30-10-90 12-50 28-80 38-28 32 0Z"/>{% endfor %}</g>
+  {{ t("night", "M0 598H900V640H0Z") }}
+</svg>
+{% endmacro %}
+
+{# "kwartal": one block of the Eixample, as planned by Cerdà and as built. #}
+{% macro block() %}
+<svg class="works is-low" viewBox="0 0 900 560" role="img" aria-label="Dwa kwartały: plan z domami po dwóch stronach ogrodu oraz dzisiejsza zabudowa z czterech stron.">
+  {% for x, now in [(0, 0), (460, 1)] %}<g transform="translate({{ x }} 0)">
+    <path class="street" d="M-10 30H450V460H-10Z"/>{{ t("green" if not now else "stone", "M90 60H350L410 120V370L350 430H90L30 370V120Z", "t") }}
+    {% if now %}{{ t("red", "M90 60H350L410 120V370L350 430H90L30 370V120ZM128 146V344H312V146Z") }}{% for i, j in [(150, 170), (214, 170), (260, 226), (150, 250), (214, 286)] %}{{ t("sun" if loop.index % 2 else "white", "M%s %sh44v40h-44Z" | format(i, j)) }}{% endfor %}
+    {% else %}{{ t("red", "M90 60H350L410 120V136H30V120ZM30 354H410V370L350 430H90L30 370Z") }}{% for i, j in [(80, 196), (140, 288), (196, 186), (232, 270), (300, 206), (350, 296), (72, 306)] %}<circle class="edge" fill="url(#f-green)" cx="{{ i }}" cy="{{ j }}" r="{{ 20 + loop.index % 3 * 5 }}"/>{% endfor %}{{ t("sea", "M196 236q24-14 48 0-4 22-24 22t-24-22Z") }}{% endif %}
+    <text x="220" y="518" text-anchor="middle">{{ "Dziś" if now else "Plan Cerdy" }}</text></g>{% endfor %}
+</svg>
+{% endmacro %}
+
+{# "kolumb": where the statue at the port really points. #}
+{% macro columbus() %}
+<svg class="works is-low columbus" viewBox="0 0 900 560" role="img" aria-label="Kolumb wskazuje na południowy wschód, w stronę Algierii. Ameryka leży na zachodzie.">
+  {{ t("sea", "M0 0H900V560H0Z", "t") }}{{ t("sun", "M0 0H470Q520 40 500 90 440 130 430 190 330 250 330 330 250 420 140 440 60 470 0 440Z", "t") }}{{ t("stone", "M420 560Q520 500 660 512T900 470V560Z", "t") }}
+  <path class="way is-wrong" d="M400 214H60"/><path class="way is-wrong" d="M88 190 56 214 88 238"/><path class="way" pathLength="1" d="M440 226 648 484"/><path class="way is-tip" d="M640 440 652 490 604 474"/>
+  <g transform="translate(420 226)"><path class="edge" fill="url(#f-night)" d="M-14 0-12-92H12L14 0Z"/><path class="ink" d="M-16-92-12-136-16-150H16L12-136 16-92Z"/><circle class="ink" cy="-162" r="12"/><path class="ink" d="M-20-166Q0-186 20-166L14-160H-14Z"/><g class="arm-c"><path class="ink" d="M-2-142 60-108 56-100-6-130Z"/></g></g>
+  <text x="70" y="180">Ameryka</text><text x="690" y="540">Algieria</text><text x="452" y="196" class="is-here">Barcelona</text>
+</svg>
+{% endmacro %}

@@ -12,10 +12,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/offclock.css') }}">
   <link rel="stylesheet" href="{{ asset('css/gallery.css') }}">
-  {% if album %}<script src="{{ asset('js/runner.js') }}" defer></script>
+  {% if album and album.style %}<link href="https://fonts.googleapis.com/css2?family=Amarante&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('css/' ~ album.style ~ '.css') }}">
+  <script src="{{ asset('js/' ~ album.style ~ '.js') }}" defer></script>{% endif %}
+  {% if album %}{% if not album.style %}<script src="{{ asset('js/runner.js') }}" defer></script>{% endif %}
   <script src="{{ asset('js/gallery.js') }}" defer></script>{% endif %}
 </head>
-<body class="g-{{ view }}">
+<body class="g-{{ view }}{{ ' style-' ~ album.style if album and album.style }}">
   {% macro count(n) %}{{ n }} {{ "zdjęcie" if n == 1 else ("zdjęcia" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "zdjęć") }}{% endmacro %}
   {% if not album %}
   <nav class="topbar wrap" aria-label="Nawigacja">

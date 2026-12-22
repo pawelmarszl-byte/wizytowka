@@ -1,0 +1,112 @@
+/* Albums with "styl": "mozaika", loaded after gallery.css: broken tiles, soft curves and the colours of Park Güell instead of
+   cut paper. The tiles are made by tools/mozaika.py. */
+.style-mozaika {
+  --ink: #16243f; --red: #cf4b28; --sun: #f2a81d; --lake: #1c7f86; --paper: #fbf6ea; --mist: #a9b8d3; --slate: #223a63; --blue: #1f57a8;
+  --f-brush: "Amarante", "Georgia", serif;
+  --ground: #f4ead7; --on: var(--ink);
+}
+.style-mozaika .cue { color: var(--red); }
+.style-mozaika .chapter { margin-left: 0; padding-left: 0; clip-path: none; }
+.style-mozaika .ground-0 { --ground: #1f57a8; --on: #fbf6ea; } .style-mozaika .ground-1 { --ground: #f4ead7; --on: var(--ink); }
+.style-mozaika .ground-2 { --ground: #b8452a; --on: #fbf6ea; } .style-mozaika .ground-3 { --ground: #1a6f75; --on: #fbf6ea; }
+.edge { stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; } .ink, .slit { fill: var(--ink); }
+.petals, .iron, .mast, .smile, .scales, .wave { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.iron { stroke-width: 5; } .mast { stroke-width: 7; } .wave { stroke: #8a6a3f; } .scales { stroke: #f7bd45; }
+
+/* the long bench of Park Güell runs along the bottom */
+.style-mozaika .ridge {
+  height: 92px; background: linear-gradient(#0000 72%, #b98f5c 72% 78%, #e6cda3 78%), url("../img/mozaika/mix.svg") 0 0 / 150px;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0 40C100 40 100 6 200 6S300 40 400 40 500 6 600 6 700 40 800 40 900 6 1000 6 1100 40 1200 40V100H0Z'/%3E%3C/svg%3E");
+  mask: var(--wave) 0 0 / 760px 100% repeat-x; -webkit-mask: var(--wave) 0 0 / 760px 100% repeat-x;
+}
+.style-mozaika .ridge-far { height: 140px; background: color-mix(in oklab, var(--ground), var(--ink) 22%); mask-position: 300px 0; -webkit-mask-position: 300px 0; }
+
+/* photos: porcelain frame with a rim of tiles; the photo itself stays whole */
+.style-mozaika .sheet { --photo: calc(var(--h) - 196px); padding: 15px; rotate: 0deg; clip-path: none; border-radius: 16px; background: url("../img/mozaika/mix.svg") 0 0 / 120px; box-shadow: 0 0 0 4px var(--ink), 0 14px 30px -12px #0008; }
+.style-mozaika .ground-0 .sheet { background-image: url("../img/mozaika/sun.svg"); } .style-mozaika .ground-1 .sheet { background-image: url("../img/mozaika/blue.svg"); }
+.style-mozaika .ground-2 .sheet { background-image: url("../img/mozaika/white.svg"); } .style-mozaika .ground-3 .sheet { background-image: url("../img/mozaika/mix.svg"); }
+.style-mozaika .sheet img { outline: 4px solid var(--ink); }
+.style-mozaika .sheet:hover { box-shadow: 0 0 0 4px var(--ink), 0 0 0 9px var(--sun); }
+.style-mozaika .is-photo figcaption span { font-size: 1.6rem; }
+.rosette { position: absolute; z-index: -1; width: min(300px, 26vw); height: auto; pointer-events: none; }
+.rosette.is-left { left: min(-90px, -7vw); top: 6%; } .rosette.is-right { right: min(-90px, -7vw); top: 34%; }
+
+/* words on porcelain, with the soft uneven corners Gaudí liked */
+.style-mozaika .fact { rotate: 0deg; clip-path: none; border: 16px solid #0000; border-radius: 90px 40px 110px 50px / 50px 110px 40px 90px; background: linear-gradient(var(--paper), var(--paper)) padding-box, url("../img/mozaika/mix.svg") 0 0 / 130px border-box; color: var(--ink); box-shadow: 0 16px 34px -14px #0007; }
+.style-mozaika .fact h3 { color: var(--blue); font-size: clamp(2.6rem, 1.5rem + 4vw, 5.4rem); line-height: .96; letter-spacing: 0; }
+.style-mozaika .snaps a { padding: 0; rotate: 0deg; border-radius: 10px; overflow: hidden; border: 4px solid var(--ink); background: none; }
+.style-mozaika .again, .style-mozaika .poster-form button { clip-path: none; border-radius: 12px; }
+.style-mozaika :is(.words h1, .words h2, .is-region h3) { letter-spacing: 0; line-height: .92; }
+.style-mozaika .words h1 { font-size: clamp(3.6rem, 2rem + 4.2vw, 7rem); }
+.style-mozaika .words h2 { font-size: clamp(3rem, 2rem + 2.6vw, 5rem); }
+.style-mozaika .motif { bottom: 74px; width: min(380px, (var(--h) - 460px) * 1.4286); }
+
+@media (min-width: 761px) { .style-mozaika .fact.has-photos { display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-content: center; width: min(100%, 1060px); } .style-mozaika .has-photos .snaps { grid-area: 1 / 2 / 3; margin: 0; } .style-mozaika .snaps { flex-direction: column; } .style-mozaika .snaps img { width: auto; height: auto; max-width: min(34vw, 460px); max-height: clamp(150px, var(--h) - 330px, 420px); } .style-mozaika .has-photos h3 { align-self: end; } }
+
+/* the opening picture falls together from shards */
+.stage.is-tiles { flex: none; } #shards { display: block; width: min(56vw, 900px, (var(--h) - 90px) * 1.25); aspect-ratio: 5 / 4; touch-action: pan-x; margin-top: -30px; }
+
+/* the city map */
+.style-mozaika .geo-big { width: min(54vw, 940px, (var(--h) - 150px) * 1.42); overflow: hidden; border-radius: 26px; box-shadow: 0 0 0 5px var(--ink); }
+/* quiet ground, loud route: the tiles of the land only just show, stops carry the number of the day's order */
+.geo-plain { fill: #fdf8ec; opacity: .84; } .geo-park { fill: #b9d79a; } .geo-street { fill: none; stroke: #e6d8b8; stroke-width: 2; } .geo-road { fill: none; stroke: #dcc48f; stroke-width: 5; stroke-linejoin: round; }
+.geo-case { fill: none; stroke: #fffdf7; stroke-width: 15; stroke-linecap: round; }
+.style-mozaika .geo-leg { stroke: #6f7f9c; stroke-width: 3; stroke-dasharray: 2 10; opacity: .8; } .style-mozaika .geo-done { stroke: var(--red); stroke-width: 8; }
+.style-mozaika .geo-big .geo-stop { fill: var(--ink); stroke: #fffdf7; stroke-width: 4; } .style-mozaika .geo-big .geo-stop.is-start { fill: var(--sun); } .style-mozaika .geo-big a.is-here .geo-stop { fill: var(--red); }
+.style-mozaika .geo text { fill: var(--ink); stroke: var(--paper); stroke-width: 9px; font-size: 32px; } .style-mozaika .geo a.is-here text { fill: var(--red); font-size: 44px; }
+.style-mozaika .geo a .geo-no, .style-mozaika .geo a:is(:hover, :focus-visible, .is-here) .geo-no { display: block; fill: #fffdf7; stroke: none; font: 700 24px system-ui, sans-serif; }
+.style-mozaika .geo a:is(:hover, :focus-visible) text { fill: var(--red); }
+.style-mozaika .dock .geo-sea { fill: #2463b4; } .style-mozaika .dock .geo-land { fill: #f4ead7; } .style-mozaika .dock .geo-road { stroke: #cbb78d; stroke-width: 5; }
+.style-mozaika .dock .geo { width: 126px; overflow: hidden; border-radius: 10px; } .style-mozaika .dock .geo-done { stroke-width: 20; } .style-mozaika .geo-car g g { scale: 1; }
+
+/* the parrot */
+.b-body, .b-tail { fill: #6aa540; } .b-body2 { fill: #477f2c; } .b-face { fill: #d9dccf; } .b-beak { fill: #e9a36a; } .b-eye { fill: #16243f; } .b-blue { fill: #2463b4; }
+.bird path { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .b-wing { transform-origin: 0 -4px; }
+.style-mozaika #car { width: 108px; bottom: 26px; }
+.style-mozaika .road::before, .style-mozaika .road i { height: 6px; top: -4px; background: repeating-linear-gradient(90deg, #3f5680 0 22px, #0000 22px 27px); }
+.style-mozaika .road i { background: repeating-linear-gradient(90deg, var(--sun) 0 22px, #0000 22px 27px); }
+.style-mozaika .blink { background: url("../img/mozaika/blue.svg") 0 0 / 150px; }
+
+/* the drawn scenes */
+.works { flex: none; width: min(60vw, 1000px, (var(--h) - 130px) * 1.4); height: auto; margin-bottom: 30px; } .works.is-low { width: min(58vw, 960px, (var(--h) - 150px) * 1.6); }
+.works text { font: 400 40px var(--f-brush); fill: var(--on); } .works text.is-here { font-size: 34px; fill: var(--ink); } .street { fill: #0003; }
+.is-works .words { width: min(100%, 330px); }
+.years { margin-top: 22px; } .years output { display: block; min-height: 9.4em; font-size: 1.15rem; line-height: 1.35; } .years b { display: block; font: 400 4.6rem/1 var(--f-brush); color: var(--sun); }
+.ground-1 .years b { color: var(--red); }
+.years input { width: 100%; height: 34px; margin: 0; accent-color: var(--sun); cursor: pointer; }
+.star { fill: #f7bd45; stroke: var(--ink); stroke-width: 4; } .blaze { opacity: 0; }
+.grow { transform-origin: 450px 600px; }
+.way { fill: none; stroke: var(--red); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; } .way.is-wrong { stroke: var(--paper); stroke-width: 7; stroke-dasharray: 4 18; }
+.arm-c { transform-origin: 0 -138px; transform: rotate(22deg); }
+.credit { display: block; margin-top: 12px; font-size: .85rem; } .credit a { color: inherit; }
+.columbus text { fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 9px; stroke-linejoin: round; }
+.scene:has(+ .is-works) .rosette.is-right { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .b-wing { animation: flap .34s ease-in-out infinite alternate; } .geo .b-wing { animation: none; }
+  .js .grow { transition: transform .7s cubic-bezier(.3, 1.2, .5, 1), opacity .3s; } .blaze { transition: opacity .4s; } .blaze path { animation: burn .25s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+}
+.js .grow.is-gone { transform: scaleY(0); opacity: 0; } .js .blaze.is-on { opacity: 1; } .js .crane.is-gone { opacity: 0; }
+@keyframes flap { from { transform: none; } to { transform: scaleY(-.55) rotate(-6deg); } }
+@keyframes burn { to { scale: 1.08 .86; } }
+
+@media (max-width: 760px) {
+  .style-mozaika .geo-big { width: 100%; } .style-mozaika .geo text, .style-mozaika .geo a.is-here text { font-size: 46px; stroke-width: 10px; }
+  .style-mozaika .motif { bottom: 64px; width: min(62vw, (var(--h) - 560px) * 1.4286); min-width: 0; }
+  .style-mozaika .geo-big a:not(.is-here) text { display: none; }
+  .style-mozaika .is-stop .geo-big a.is-here text { display: block; }
+  .style-mozaika .sheet { --photo: calc(var(--h) - 226px); padding: 9px; } .rosette { width: 40vw; } .rosette.is-left { left: -20vw; top: 2%; } .rosette.is-right { right: -20vw; top: auto; bottom: 14%; }
+  .style-mozaika .fact { border-width: 10px; border-radius: 50px 24px 60px 30px; padding: 26px 22px; }
+  #shards { width: min(100%, (var(--h) - 330px) * 1.25); margin: 0; }
+  .works, .works.is-low { width: 100%; margin-bottom: 0; } .works text, .works text.is-here { font-size: 48px; } .is-works .words { width: 100%; } .years output { min-height: 6.4em; } .years b { font-size: 3.4rem; } .years { margin-top: 6px; }
+  .style-mozaika #car { width: 84px; } .is-stop + .scene .rosette.is-left, .is-stop .rosette { display: none; }
+  .style-mozaika .dock .geo { width: 92px; } .style-mozaika .dock li small { display: none; }
+}
+@media (max-height: 520px) {
+  .style-mozaika .ridge { height: 40px; } .style-mozaika .ridge-far { height: 62px; } .style-mozaika #car { width: 64px; bottom: 6px; }
+  .style-mozaika .sheet, .style-mozaika .is-tall .sheet { --photo: calc(var(--h) - 82px); padding: 8px; }
+  .style-mozaika .words h1, .style-mozaika .words h2, .style-mozaika .is-region h3 { font-size: 2.4rem; } .style-mozaika .fact { border-width: 9px; padding: 14px 30px; } .style-mozaika .fact h3 { font-size: 2rem; }
+  .works, .works.is-low { width: min(52vw, (var(--h) - 50px) * 1.45); margin: 0; } #shards { width: min(46vw, (var(--h) - 50px) * 1.25); margin: 0; }
+  .style-mozaika .geo-big { width: min(48vw, (var(--h) - 60px) * 1.42); } .is-works .words { width: 40%; } .years { margin-top: 4px; } .years output { min-height: 5.2em; font-size: .95rem; } .years b { font-size: 2.2rem; } .rosette { width: 130px; }
+  .style-mozaika .dock .geo { width: 60px; }
+}

@@ -135,6 +135,31 @@ class GalleryTest(unittest.TestCase):
         self.sync()
         self.assertEqual(albums_from(read_index(self.remote))[0].intro, "Dwa tygodnie.")
 
+    def test_story_in_tiles(self):
+        folder = self.originals / "2025-02 Francja"
+        for name, taken in (("a.jpg", "2025:02:01 10:00:00"), ("c.jpg", "2025:02:01 18:00:00")):
+            exif = Image.Exif()
+            exif.get_ifd(0x8769).update({0x9003: taken, 0x9010: "+01:00"})
+            Image.new("RGB", (1202, 800), "teal").save(folder / name, "JPEG", exif=exif)
+        fact = {"tekst": "x"}
+        story = {"styl": "mozaika", "strefa": "+01:00", "mapa": "barcelona", "start": {"nazwa": "Start", "punkt": [41.387, 2.170]}, "przystanki": [
+            {"nazwa": "Rano", "od": "2025-02-01", "motyw": "sagrada", "punkt": [41.4036, 2.1744], "ciekawostki": [{"haslo": "Budowa", "scena": "budowa", **fact}]},
+            {"nazwa": "Wieczór", "od": "2025-02-01 17:00", "motyw": "port", "punkt": [41.3758, 2.1779],
+             "ciekawostki": [{"haslo": "Kwartał", "scena": "kwartal", **fact}, {"haslo": "Kolumb", "scena": "kolumb", **fact}]}]}
+        (folder / "opis.json").write_text(json.dumps(story), encoding="utf-8")
+        self.sync()
+        album = album_from("x", read_index(self.remote)["2025-02-francja"])
+        self.assertEqual([(c.title, len(c.photos)) for c in album.chapters], [("Rano", 1), ("Wieczór", 1)])  # split within one day
+        _, sagrada, port = album.map["stops"]
+        self.assertTrue(all(0 < s["x"] < 1000 and 0 < s["y"] < 700 for s in (sagrada, port)) and port["y"] > sagrada["y"])  # the sea is at the bottom
+        self.login()
+        page = self.c.get("/galeria/2025-02-francja").text
+        self.assertTrue(all(x in page for x in ("mozaika.css", "mozaika.js", 'id="shards"', "data-years", "Plan Cerdy", "Algieria", "openstreetmap.org")))
+        self.assertNotIn("runner.js", page)
+        self.assertNotIn("mozaika", self.c.get("/galeria/2026-08-gruzja").text)
+        story["styl"] = "../zly"  # only known looks are used
+        self.assertEqual(album_from("x", {**read_index(self.remote)["2025-02-francja"], "story": story}).style, "")
+
     def test_film(self):
         folder = self.originals / "2026-08 Gruzja"
         (folder / "film").mkdir()

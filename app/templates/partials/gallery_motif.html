@@ -47,20 +47,23 @@
 {% endmacro %}
 
 {# The map: `big` has labels and links, the small one in the bottom strip only the route. gallery.js drives the car. #}
-{% macro route(map, big, here=-1) %}
+{% macro route(map, big, here=-1, tiles=False) %}
 <svg class="geo{{ ' geo-big' if big else '' }}" viewBox="0 0 {{ map.width }} {{ map.height }}" {% if big %}role="group" aria-label="Mapa trasy"{% else %}aria-hidden="true" focusable="false"{% endif %}>
-  <path class="geo-land" d="{{ map.path }}"/>
+  {% if tiles %}<svg width="{{ map.width }}" height="{{ map.height }}"><path class="geo-sea" {% if big %}fill="url(#t-blue)"{% endif %} d="M0 0H{{ map.width }}V{{ map.height }}H0Z"/><path class="geo-land" {% if big %}style="fill:url(#t-white)"{% endif %} d="{{ map.path }}"/>
+    {% if big %}<path class="geo-plain" d="{{ map.path }}"/><path class="geo-park" d="{{ map.parks }}"/><path class="geo-street" d="{{ map.streets }}"/>{% endif %}<path class="geo-road" d="{{ map.roads }}"/></svg>
+  {% else %}<path class="geo-land" d="{{ map.path }}"/>{% endif %}
   {% for d in map.legs %}<path class="geo-leg" d="{{ d }}"/>{% endfor %}
+  {% if tiles and big %}{% for d in map.legs %}{% if loop.index <= here %}<path class="geo-case" d="{{ d }}"/>{% endif %}{% endfor %}{% endif %}
   {% for d in map.legs %}<path class="geo-done" d="{{ d }}" pathLength="1"/>{% endfor %}
   {% for s in map.stops %}
   {% if big %}<a href="#etap-{{ loop.index0 }}" class="{{ 'is-minor' if s.minor }}{{ ' is-here' if loop.index0 == here }}">{% endif %}
-    <circle class="geo-stop{{ '' if loop.index0 else ' is-start' }}" cx="{{ s.x }}" cy="{{ s.y }}" r="{{ 9 if big else 20 }}"/>
+    <circle class="geo-stop{{ '' if loop.index0 else ' is-start' }}" cx="{{ s.x }}" cy="{{ s.y }}" r="{{ (9 if loop.first else 26 if loop.index0 == here else 19) if tiles and big else 9 if big else 20 }}"/>{% if tiles and big and not loop.first %}<text class="geo-no" x="{{ s.x }}" y="{{ s.y + 8 }}" text-anchor="middle">{{ loop.index0 }}</text>{% endif %}
     {% if big and not (s.back and loop.index0 != here) and not (loop.first and here > 0 and map.stops[here].back) %}<text x="{{ s.x + s.dx + ({'end': -22, 'start': 22}.get(s.anchor, 0) if loop.index0 == here else 0) }}" y="{{ s.y + s.dy - (24 if loop.index0 == here and s.dy < 0 else 0) }}" text-anchor="{{ s.anchor }}">{{ s.name }}</text>{% endif %}
   {% if big %}</a>{% endif %}
   {% endfor %}
-  <g class="geo-car" transform="translate({{ map.stops[0].x }} {{ map.stops[0].y }})"><g>
+  <g class="geo-car" transform="translate({{ map.stops[0].x }} {{ map.stops[0].y }})"><g>{% if tiles %}{% from "partials/gallery_mosaic.html" import bird %}<g transform="translate(0 {{ -48 if big else -26 }}) scale(.62)">{{ bird() }}</g>{% else %}
     <path class="m-red" d="M-30-6-29-20-14-23-5-36 20-37 28-24 32-20 33-6Z"/><path class="m-paper" d="M-8-24-1-32 7-32 7-24ZM11-32 18-32 23-24 11-24Z"/>
-    <circle class="geo-wheel" cx="-15" cy="-5" r="7"/><circle class="geo-wheel" cx="19" cy="-5" r="7"/>
+    <circle class="geo-wheel" cx="-15" cy="-5" r="7"/><circle class="geo-wheel" cx="19" cy="-5" r="7"/>{% endif %}
   </g></g>
 </svg>
 {% endmacro %}

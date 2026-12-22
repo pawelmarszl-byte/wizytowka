@@ -171,6 +171,9 @@ with dates, a text, a paper cut-out and facts between the photos, captions, hist
 the date they were taken. The fields are described in `tools/galeria.py`, the cut-outs are in
 `app/templates/partials/gallery_motif.html`, and the map outlines (Natural Earth, public domain) in `app/maps/`.
 
+With `"styl": "mozaika"` a story is drawn in broken tiles instead of cut paper (`app/static/css/mozaika.css`, `app/static/js/mozaika.js`,
+`app/templates/partials/gallery_mosaic.html`). `tools/mozaika.py` generates the tiles. The map of Barcelona is © OpenStreetMap contributors (ODbL).
+
 The script reads `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` from `.env`; the site needs
 the same four variables on Render (a read-only token is enough there). Without them everything works from
 `.galeria-web/` on disk, which is handy for a local preview.
