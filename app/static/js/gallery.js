@@ -98,7 +98,7 @@
   function stay(s) {
     if (s === scenes[0]) return 900;
     var text = list("p, h3", s).reduce(function (n, p) { return n + p.textContent.length; }, 0), read = s.matches(".is-photo") ? 6500 : Math.min(17000, 4000 + text * 52);
-    return Math.max(read, calm ? 0 : s.matches("[data-play]") ? 16500 : s.matches("[data-years]") ? 14500 : s.matches("[data-zoom]") ? 10000 : 0);
+    return Math.max(read, calm ? 0 : s.matches("[data-play]") ? lasts(s) * 1000 + 1800 : s.matches("[data-years]") ? 14500 : s.matches("[data-zoom]") ? 10000 : 0);
   }
   function plan() {
     var s = scenes[here], video = s.matches("[data-film]") && s.querySelector("video");
@@ -166,10 +166,11 @@
 
   // scenes with an animation: played on arrival, once; the button plays it again
   var plays = list("[data-play]").map(function (el) { return { el: el, at: scenes.indexOf(el), seen: false, timer: 0 }; });
+  function lasts(el) { return +el.dataset.play || 14.7; } // seconds
   function play(p) {
     clearTimeout(p.timer); p.el.classList.remove("is-playing"); void p.el.offsetWidth; // restarts the CSS animation
     p.seen = true; p.el.classList.add("is-playing", "was-played");
-    p.timer = setTimeout(function () { p.el.classList.remove("is-playing"); }, 14700);
+    p.timer = setTimeout(function () { p.el.classList.remove("is-playing"); }, lasts(p.el) * 1000);
   }
   if (!calm) plays.forEach(function (p) {
     var again = p.el.querySelector(".again");

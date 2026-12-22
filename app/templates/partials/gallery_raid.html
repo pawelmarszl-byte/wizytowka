@@ -1,5 +1,5 @@
-{# "najazd": a paper-puppet raid on the towers of Omalo, 14 seconds long. gallery.js starts it when the scene arrives;
-   the timing is in gallery.css (.raid). Everybody walks away in the end. #}
+{# "najazd": a paper-puppet raid on the towers of Omalo, 14 seconds long, and 11 more in which the villagers have had enough. gallery.js starts it when the scene arrives;
+   the timing is in gallery.css (.raid). Everybody walks away in the end, or is driven. #}
 {% macro man(kind, x, delay=0, extra="") %}
 <g class="actor {{ kind }} {{ extra }}" style="--x: {{ x }}px; --late: {{ delay }}s"><g class="hop" style="animation-delay: -{{ delay }}s">
   <path class="leg-a" d="M-9-34 0-34-4 0-16 0Z"/><path class="leg-b" d="M0-34 9-34 16 0 4 0Z"/>
@@ -28,6 +28,16 @@
     <path class="m-paper" d="M780 604 782 548 800 534 820 548 822 604Z"/>
   </g>
   <g class="fire" transform="translate(800 176)"><path class="m-sun" d="M-26 0-30-34-12-22-8-66 8-38 20-58 28-20 24 0Z"/><path class="m-paper" d="M-10 0-12-16-2-12 2-34 12-12 10 0Z"/></g>
+  {# the way out: the red 4Runner of this trip, facing left, wheels on 0 0 #}
+  <g class="rescue"><g class="puffs"><circle class="m-paper" cx="196" cy="-16" r="15"/><circle class="m-paper" cx="226" cy="-30" r="20"/><circle class="m-paper" cx="262" cy="-18" r="13"/></g>
+    <g class="ride"><path class="rescue-body" d="M-168-34-166-78-152-88-94-96-58-142 128-146 152-98 166-92 168-34Z"/>
+      <path class="m-ink" d="M-56-158 126-161 126-153-56-150ZM-40-152h7v10h-7ZM30-153h7v10h-7ZM104-155h7v10h-7ZM-172-46 172-46 172-30-172-30Z"/><path class="m-sun" d="M-20-160-14-182 40-186 48-161Z"/><path class="m-lake" d="M54-161 58-178 98-178 104-162Z"/>
+      <path class="m-paper" d="M-80-97-51-134-14-135-14-97ZM-4-97-4-135 52-136 56-97ZM66-97 62-136 120-137 136-97Z"/><path class="m-sun" d="M-166-78-150-82-148-66-166-64Z"/><path class="rescue-line" d="M-9-140V-48M61-140V-48M-2-84h14M68-84h14"/>
+      <circle class="skin" cx="-42" cy="-109" r="11"/><path class="m-ink" d="M-60-112-52-124-32-123-30-112Z"/>
+      {% for x, r, late in [(12, 11, 0), (38, 11, 0.5), (78, 8, 0.2), (98, 11, 0.8), (118, 8, 0.9)] %}<g class="seat" style="--late: {{ late }}s"><circle class="skin" cx="{{ x }}" cy="{{ -98 - r }}" r="{{ r }}"/><path class="m-lake" d="M{{ x - r - 2 }} {{ -99 - r }} {{ x - r + 3 }} {{ -98 - 2.3 * r }} {{ x + r - 3 }} {{ -98 - 2.3 * r }} {{ x + r + 2 }} {{ -99 - r }}Z"/></g>{% endfor %}
+    </g>
+    {% for x in (-102, 104) %}<g transform="translate({{ x }} -28)"><g class="spin"><circle class="m-ink" r="31"/><circle class="m-paper" r="16"/><path class="rescue-line" d="M0-15V15M-13-8 13 8M-13 8 13-8"/></g></g>{% endfor %}
+  </g>
   {{ man("folk", -330, 0) }}{{ man("folk", -250, 0.5) }}{{ man("folk", -400, 0.2, "is-child") }}{{ man("folk", -170, 0.8) }}{{ man("folk", -285, 0.9, "is-child") }}
   {{ man("tush", -70, 0) }}{{ man("tush", 60, 0.25) }}{{ man("tush", 200, 0.5) }}
   {{ man("raider", 10, 0) }}{{ man("raider", 145, 0.3, "is-tripping") }}{{ man("raider", 285, 0.15) }}{{ man("raider", 360, 0.6) }}{{ man("raider", 430, 0.45) }}
@@ -35,5 +45,6 @@
   {% for x, y, t, word in [(700, 470, 0, "Łup!"), (960, 440, 1.7, "Brzdęk!"), (1110, 480, 3.1, "Aj!")] %}
   <g transform="translate({{ x }} {{ y }})"><g class="bang" style="--late: {{ t }}s"><path class="m-sun" d="M-78 6-52-14-66-44-28-34-14-62 8-36 44-56 42-24 82-20 54 4 74 32 36 28 24 56-2 34-36 52-38 24Z"/><text text-anchor="middle" y="10">{{ word }}</text></g></g>
   {% endfor %}
+  <g transform="translate(900 356)"><g class="enough"><path class="m-paper" d="M-226-74-60-82 120-76 232-80 226 62 40 68 14 116-14 68-230 64Z"/><text text-anchor="middle" y="-18">Dobra, mamy dość.</text><text text-anchor="middle" y="38">Wieź nas na dół!</text></g></g>
   <path class="m-ink" d="M-1200 600 340 598 600 604 900 599 1200 605 2800 600V760H-1200Z"/>
 </svg>

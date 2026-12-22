@@ -227,6 +227,26 @@ main.wrap { padding-block: 24px 96px; }
 .is-playing .fire path { animation: flicker .2s ease-in-out infinite alternate; }
 .is-playing .stone { animation: raid-stone .8s cubic-bezier(.5, 0, .9, .6) forwards; animation-delay: calc(6.3s + var(--late)); }
 .is-playing .bang { animation: raid-bang 1.2s ease-out both; animation-delay: calc(6s + var(--late)); }
+/* ... and then the car comes for the villagers: in at 13 s, everybody on board by 19 s, gone at 25 s (data-play in gallery_wall.html) */
+.rescue { opacity: 0; } .rescue-body { fill: #d8301c; stroke: var(--paper); stroke-width: 7; stroke-linejoin: round; paint-order: stroke; } .rescue-line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.enough { opacity: 0; } .enough text { font: 400 52px var(--f-brush); fill: var(--ink); } .puffs { opacity: 0; }
+.is-playing .folk { animation: raid-folk 14s linear both, folk-board 2.6s linear calc(15.5s + var(--late)) forwards; }
+.was-played:not(.is-playing) .folk { opacity: 0; }
+.is-playing .rescue { animation: rescue 12s 12.9s both; }
+.is-playing .spin { animation: rescue-spin 12s 12.9s both; }
+.is-playing .ride { animation: hop .22s ease-in-out infinite alternate; }
+.is-playing .puffs { animation: puffs .5s 22.3s ease-out 5 both; }
+.is-playing .seat { animation: seat .15s calc(18s + var(--late)) both; }
+.is-playing .enough { animation: enough 3.5s 19.1s ease-out both; }
+@keyframes rescue {
+  0% { transform: translate(2500px, 602px); opacity: 1; animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 21%, 79% { transform: translate(860px, 602px); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .9, .6); }
+  100% { transform: translate(-900px, 602px); opacity: 1; }
+}
+@keyframes rescue-spin { 0% { transform: none; animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 21%, 79% { transform: rotate(-3000deg); animation-timing-function: cubic-bezier(.6, 0, .9, .6); } 100% { transform: rotate(-6200deg); } }
+@keyframes folk-board { 0% { transform: translate(calc(800px + var(--x)), 602px); opacity: 1; } 96% { transform: translate(888px, 602px); opacity: 1; } 100% { transform: translate(888px, 596px); opacity: 0; } }
+@keyframes seat { from { opacity: 0; } to { opacity: 1; } }
+@keyframes puffs { 0% { opacity: 0; transform: none; } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(40px, -14px); } }
+@keyframes enough { 0% { transform: scale(.2) rotate(-8deg); opacity: 0; } 8% { transform: scale(1.08) rotate(2deg); opacity: 1; } 13%, 94% { transform: none; opacity: 1; } 100% { transform: scale(.9); opacity: 0; } }
 @keyframes hop { to { transform: translateY(-5px) rotate(2deg); } }
 @keyframes stride { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 @keyframes slash { from { transform: rotate(-38deg); } to { transform: rotate(26deg); } }
@@ -411,8 +431,8 @@ main.wrap { padding-block: 24px 96px; }
 
 .other-side { display: none; }
 
-/* steps at the sides, and the slide show */
-.step { position: fixed; z-index: 5; top: calc(var(--h) / 2 - 38px); width: clamp(44px, 5vw, 92px); padding: 0; border: 0; background: none; cursor: pointer; opacity: .88; transition: opacity .3s, transform .2s; }
+/* steps at the sides, and the slide show. The steps never move: one height on every scene, so that a resting pointer can go on clicking */
+.step { position: fixed; z-index: 5; top: 50%; width: clamp(44px, 5vw, 92px); margin-top: calc(clamp(44px, 5vw, 92px) / -2); padding: 0; border: 0; background: none; cursor: pointer; opacity: .88; transition: opacity .3s, transform .2s; }
 .step[hidden], .show-start[hidden] { display: none; }
 .step svg { display: block; width: 100%; height: auto; } .step.is-prev { left: 8px; } .step.is-next { right: 8px; } .step.is-prev svg { transform: scaleX(-1); }
 .step-disc { fill: var(--paper); stroke: var(--ink); stroke-width: 4; } .step-arrow { fill: var(--ink); }
@@ -519,7 +539,6 @@ main.wrap { padding-block: 24px 96px; }
   .js .dock { bottom: 0; }
   .js.on-photo .road, .js.on-photo .dock { transform: translateY(calc(var(--dock) + 160px)); }
   .js.on-photo.is-peek .dock, .js.on-photo .dock:focus-within { transform: none; }
-  .js.on-photo .step { top: calc(var(--full) / 2 - 38px); }
 
   .js .strip .scene.is-photo { height: var(--full); padding: 0; background: var(--veil); }
   .js .scene.is-photo .sheet {

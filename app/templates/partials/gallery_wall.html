@@ -98,7 +98,7 @@
         <button type="button" class="again" hidden>▶ Obejrzyj film</button></div>
     </div>
     {% elif p.scene in ("najazd", "barszcz") %}
-    <div class="scene is-raid" data-play>
+    <div class="scene is-raid" data-play{% if p.scene == "najazd" %}="25"{% endif %}>
       <div class="raid-words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p><button type="button" class="again" hidden>Jeszcze raz</button></div>
       <div class="raid">{% if p.scene == "barszcz" %}{% include "partials/gallery_hogweed.html" %}{% else %}{% include "partials/gallery_raid.html" %}{% endif %}</div>
     </div>

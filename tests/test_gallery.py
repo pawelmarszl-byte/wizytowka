@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -186,6 +187,14 @@ class GalleryTest(unittest.TestCase):
         (folder / "film" / "droga.mp4").write_bytes(b"new")  # a new cut replaces the old one
         self.assertEqual(self.sync(), (1, 1, 0))
         self.assertEqual(len(list(self.remote.root.rglob("*.mp4"))), 1)
+
+    def test_the_arrows_stay_at_one_height(self):
+        """The person watching clicks on with a resting pointer, so no scene may move the arrows (see CLAUDE.md)."""
+        css = "".join((Path(main.__file__).parent / "static/css" / f).read_text(encoding="utf-8") for f in ("gallery.css", "mozaika.css"))
+        rules = [body for names, body in re.findall(r"([^{}]*)\{([^{}]*)\}", css) if re.search(r"\.step(?![\w-])[^ ,]*\s*(,|$)", names.strip())]
+        placed = [b for b in rules if re.search(r"(^|[;\s])(top|bottom|margin-top|translate)\s*:", b)]
+        self.assertEqual(len(placed), 1)
+        self.assertIn("top: 50%", placed[0])
 
     def test_dates(self):
         at = lambda text: local_time({"taken": text}, "")  # noqa: E731
