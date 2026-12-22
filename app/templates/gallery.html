@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ album.title ~ " · " if album else "" }}Galeria</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b1216">
+  <link rel="icon" href="{{ asset('img/logo.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('css/offclock.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/gallery.css') }}">
+  {% if album %}<script src="{{ asset('js/gallery.js') }}" defer></script>{% endif %}
+</head>
+<body>
+  {% macro count(n) %}{{ n }} {{ "zdjęcie" if n == 1 else ("zdjęcia" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "zdjęć") }}{% endmacro %}
+  <nav class="topbar wrap" aria-label="Nawigacja">
+    {% if album %}<a class="back" href="/galeria"><span aria-hidden="true">←</span> Albumy</a>
+    {% else %}<a class="back" href="/"><span aria-hidden="true">←</span> Strona główna</a>{% endif %}
+    {% if view != "login" %}
+    <form method="post" action="/galeria/wyloguj"><button class="logout">Wyloguj</button></form>
+    {% endif %}
+  </nav>
+
+  <main class="wrap">
+    {% if view == "login" %}
+    <form class="login" method="post" action="/galeria/login">
+      <h1>Galeria</h1>
+      <input type="hidden" name="album" value="{{ wanted }}">
+      <label>Login <input name="user" autocomplete="username" autocapitalize="none" required autofocus></label>
+      <label>Hasło <input name="password" type="password" autocomplete="current-password" required></label>
+      {% if wrong %}<p class="note" role="alert">Zły login lub hasło.</p>{% endif %}
+      <button>Wejdź</button>
+    </form>
+
+    {% elif view == "error" %}
+    <h1 class="g-title">Nie mogę teraz wczytać zdjęć</h1>
+    <p class="story">Magazyn ze zdjęciami nie odpowiada. Odśwież stronę za chwilę.</p>
+
+    {% elif view == "missing" %}
+    <h1 class="g-title">Nie ma takiego albumu</h1>
+    <p class="story"><a href="/galeria">Zobacz wszystkie albumy</a></p>
+
+    {% elif album %}
+    <h1 class="g-title">{{ album.title }}</h1>
+    <p class="g-count">{{ count(album.photos | length) }}</p>
+    <div class="wall">
+      {% for p in album.photos %}
+      <a href="{{ gallery.url(p, 'l') }}" data-photo style="--ar: {{ '%.3f' | format(p.w / p.h) }}">
+        <img src="{{ gallery.url(p, 's') }}" alt="{{ album.title }}, zdjęcie {{ loop.index }}" width="{{ p.w }}" height="{{ p.h }}"
+             {% if loop.index > 6 %}loading="lazy"{% endif %} decoding="async">
+      </a>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <h1 class="g-title">Galeria</h1>
+    {% if albums %}
+    <ul class="albums">
+      {% for a in albums %}
+      <li><a href="/galeria/{{ a.slug }}">
+        <img src="{{ gallery.url(a.photos[0], 's') }}" alt="" {% if loop.index > 6 %}loading="lazy"{% endif %} decoding="async">
+        <strong>{{ a.title }}</strong> <span>{{ count(a.photos | length) }}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="story">Nie ma tu jeszcze żadnych zdjęć.</p>
+    {% endif %}
+    {% endif %}
+  </main>
+
+  {% if album %}
+  <dialog class="zoom" id="zoom" aria-label="Zdjęcie">
+    <button type="button" class="zoom-close" aria-label="Zamknij">×</button>
+    <button type="button" class="zoom-nav zoom-prev" aria-label="Poprzednie zdjęcie">‹</button>
+    <figure>
+      <img id="zoom-img" alt="">
+      <figcaption><span class="zoom-count" id="zoom-count"></span></figcaption>
+    </figure>
+    <button type="button" class="zoom-nav zoom-next" aria-label="Następne zdjęcie">›</button>
+  </dialog>
+  {% endif %}
+</body>
+</html>

@@ -157,6 +157,19 @@ must also come out of the trip's `photos`.
 The portrait on the home page is `app/static/img/author-{520,960}.{jpg,webp}` (square); the link preview card
 `og-card.jpg` contains the same photo and has to be updated with it.
 
+## Adding photos to the gallery
+
+`/galeria` shows photo albums behind a simple shared login (`app/gallery.py`; override it with `GALLERY_USER` and
+`GALLERY_PASSWORD`). The photos are not in this repo: they live in a private Cloudflare R2 bucket.
+
+1. Put the originals in `Galeria/<album>/` (git-ignored). A leading date, as in `2026-08 Gruzja`, only sets the order.
+2. Run `.venv/Scripts/python tools/galeria.py`. It makes WebP copies without metadata and uploads the new ones; the
+   page picks them up within a minute, without a deploy. Add `--usun` to take down photos you deleted from the folder.
+
+The script reads `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` from `.env`; the site needs
+the same four variables on Render (a read-only token is enough there). Without them everything works from
+`.galeria-web/` on disk, which is handy for a local preview.
+
 ## Deploy your own (free)
 
 1. Push this repo to GitHub.

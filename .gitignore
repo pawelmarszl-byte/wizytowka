@@ -20,3 +20,8 @@ Thumbs.db
 
 # Original photos (the site serves resized copies from app/static/img/offclock/)
 /Zdjecia/
+
+# Photos and keys for /galeria (the photos are served from a private R2 bucket)
+/Galeria/
+/.galeria-web/
+.env

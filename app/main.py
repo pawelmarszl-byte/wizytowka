@@ -14,13 +14,15 @@ from pathlib import Path
 
 from fastapi import FastAPI, Form, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from .domain.accruals import EXPENSE_ACCOUNTS, VARIANCE_REASONS
 from .domain.models import CHART_OF_ACCOUNTS, POSTABLE_ACCOUNTS
 from .domain.reconciliation import KIND_TITLES
+from .gallery import COOKIE as GALLERY_COOKIE
+from .gallery import Gallery, check_login, is_logged_in, login_token
 from .offclock import TEASER, TRIPS
 from .projects import GROUPS, PROJECTS
 from .state import SOURCES, DemoSession, SessionStore, SourceOffline, month, statement_pdf
@@ -70,6 +72,7 @@ def site_url(request: Request) -> str:
 
 templates.env.globals.update(asset=asset, GITHUB_URL=GITHUB_URL)
 store = SessionStore()
+gallery = Gallery()
 
 
 def money(v, signed: bool = False) -> str:
@@ -138,6 +141,55 @@ async def projects(request: Request):
     """Side projects: the tools and 3D work built outside the day job, with screenshots."""
     return templates.TemplateResponse(request, "projects.html", {"site": site_url(request), "projects": PROJECTS,
                                                                       "groups": GROUPS})
+
+
+def gallery_page(request: Request, view: str, status: int = 200, **ctx) -> HTMLResponse:
+    return templates.TemplateResponse(request, "gallery.html", {"view": view, "gallery": gallery, **ctx},
+                                      status_code=status,
+                                      headers={"X-Robots-Tag": "noindex, nofollow", "Cache-Control": "private, no-store"})
+
+
+# Plain `def` routes: reading the album list from R2 blocks, so FastAPI runs them in its thread pool.
+@app.get("/galeria", response_class=HTMLResponse)
+@app.get("/galeria/{slug}", response_class=HTMLResponse)
+def gallery_view(request: Request, slug: str = ""):
+    """Photo albums behind a shared login (see app/gallery.py)."""
+    if not is_logged_in(request.cookies.get(GALLERY_COOKIE)):
+        return gallery_page(request, "login", 401, wanted=slug)
+    try:
+        if not slug:
+            return gallery_page(request, "albums", albums=gallery.albums())
+        album = gallery.album(slug)
+    except OSError:
+        return gallery_page(request, "error", 503)
+    return gallery_page(request, "album", album=album) if album else gallery_page(request, "missing", 404)
+
+
+@app.post("/galeria/login", response_class=HTMLResponse)
+def gallery_login(request: Request, user: str = Form(""), password: str = Form(""), album: str = Form("")):
+    wanted = album if re.fullmatch(r"[a-z0-9-]+", album) else ""
+    if not check_login(user, password):
+        return gallery_page(request, "login", 401, wanted=wanted, wrong=True)
+    resp = RedirectResponse(f"/galeria/{wanted}" if wanted else "/galeria", status_code=303)
+    resp.set_cookie(GALLERY_COOKIE, login_token(), path="/galeria", httponly=True, samesite="lax",
+                    secure=site_url(request).startswith("https"), max_age=90 * 24 * 3600)
+    return resp
+
+
+@app.post("/galeria/wyloguj")
+def gallery_logout():
+    resp = RedirectResponse("/galeria", status_code=303)
+    resp.delete_cookie(GALLERY_COOKIE, path="/galeria")
+    return resp
+
+
+@app.get("/galeria/foto/{key:path}")
+def gallery_photo(request: Request, key: str):
+    """Photos from disk when there is no R2 bucket (local work); on the live site they come straight from R2."""
+    path = gallery.local_file(key) if is_logged_in(request.cookies.get(GALLERY_COOKIE)) else None
+    if path is None:
+        return Response(status_code=404)
+    return FileResponse(path, media_type="image/webp", headers={"Cache-Control": "private, max-age=31536000, immutable"})
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)

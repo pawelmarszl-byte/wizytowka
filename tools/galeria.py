@@ -1,0 +1,168 @@
+"""Put the photos from Galeria/<album>/ on the /galeria page.
+
+    .venv/Scripts/python tools/galeria.py            add new and changed photos
+    .venv/Scripts/python tools/galeria.py --usun     also take down photos that are no longer in Galeria/
+
+Every folder in Galeria/ is an album; a leading date ("2026-08 Gruzja") sets the order and is not shown. Each photo
+gets two uncropped WebP copies without metadata (so without GPS position): long edge 900 and 2000 px. The copies are
+kept in .galeria-web/ and, when .env holds the R2_* keys, uploaded to the R2 bucket. Originals stay on this computer.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import urllib.error
+from pathlib import Path
+
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from app.gallery import INDEX, LocalStore, r2_from_env, read_index  # noqa: E402
+from app.offclock import web_name  # noqa: E402
+
+ORIGINALS = ROOT / "Galeria"
+SIZES = (("s", 900, 78), ("l", 2000, 80))
+SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def load_env(path: Path = ROOT / ".env") -> None:
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            key, sep, value = line.partition("=")
+            if sep and not key.strip().startswith("#"):
+                os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+
+
+def slug_of(name: str) -> str:
+    return web_name(name + ".x") or hashlib.sha256(name.encode()).hexdigest()[:8]
+
+
+def title_of(folder: str) -> str:
+    return re.sub(r"^\d{4}([-._]\d{2}){0,2}[\s_-]+", "", folder).strip() or folder
+
+
+def save_index(store, index: dict) -> None:
+    store.put(INDEX, json.dumps(index, ensure_ascii=False, indent=1).encode(), "application/json")
+
+
+def files_of(photo: dict) -> list[str]:
+    return [f"{photo['key']}-{tag}.webp" for tag, _, _ in SIZES]
+
+
+def convert(original: Path, key: str, local: LocalStore) -> dict:
+    with Image.open(original) as im:
+        exif = im.getexif()
+        taken = str(exif.get_ifd(0x8769).get(0x9003) or exif.get(0x0132) or "")
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        size = im.size
+        for tag, edge, quality in SIZES:
+            copy = im.copy()
+            copy.thumbnail((edge, edge), Image.LANCZOS)
+            buf = io.BytesIO()
+            copy.save(buf, "WEBP", quality=quality, method=6)
+            local.put(f"{key}-{tag}.webp", buf.getvalue(), "image/webp")
+            size = copy.size
+    return {"key": key, "w": size[0], "h": size[1], "taken": taken}
+
+
+def scan(originals: Path, local: LocalStore) -> dict:
+    """Index of what is in Galeria/ right now, making the web copies that are missing."""
+    old, index = read_index(local), {}
+    for folder in sorted(p for p in originals.iterdir() if p.is_dir() and not p.name.startswith(".")):
+        slug = slug_of(folder.name)
+        if slug in index:
+            print(f"!! {folder.name}: taki sam adres jak inny album, pomijam (zmień nazwę folderu)")
+            continue
+        known, photos = old.get(slug, {}).get("photos", {}), {}
+        for f in sorted(p for p in folder.iterdir() if p.is_file()):
+            if f.suffix.lower() not in SUFFIXES:
+                print(f"!! {folder.name}/{f.name}: nieobsługiwany format, pomijam (zapisz jako JPG)")
+                continue
+            stat = f.stat()
+            version = hashlib.sha256(f"{f.name}|{stat.st_size}|{int(stat.st_mtime)}".encode()).hexdigest()[:10]
+            key = f"{slug}/{web_name(f.name)}-{version}"
+            photo = known.get(f.name)
+            if not (photo and photo["key"] == key and all((local.root / n).is_file() for n in files_of(photo))):
+                try:
+                    photo = convert(f, key, local)
+                except OSError as err:
+                    print(f"!! {folder.name}/{f.name}: nie da się otworzyć, pomijam ({err})")
+                    # keep the version already shown, if any
+                    if f.name in known:
+                        photos[f.name] = known[f.name]
+                    continue
+                print(f"+  {folder.name}/{f.name}")
+            photos[f.name] = photo
+        index[slug] = {"title": title_of(folder.name), "folder": folder.name, "photos": photos}
+    return index
+
+
+def publish(current: dict, store, source: LocalStore, remove: bool) -> tuple[int, int, int]:
+    """Bring a store in line with `current`. Photos gone from the disk stay up unless `remove`.
+
+    Order matters: photos first, then the index, then the old files, so the page never points at a missing photo.
+    Returns (photos added, photos removed, photos kept although they are gone from the disk).
+    """
+    before = read_index(store)
+    after = {slug: {**a, "photos": dict(a["photos"])} for slug, a in current.items()}
+    kept = 0
+    if not remove:
+        for slug, a in before.items():
+            target = after.setdefault(slug, {**a, "photos": {}})["photos"]
+            for name, photo in a["photos"].items():
+                if name not in target:
+                    target[name] = photo
+                    kept += 1
+    keys = lambda index: {p["key"]: p for a in index.values() for p in a["photos"].values()}  # noqa: E731
+    old, new = keys(before), keys(after)
+    added = [p for k, p in new.items() if k not in old]
+    if store is not source:
+        for i, photo in enumerate(added, 1):
+            for name in files_of(photo):
+                store.put(name, source.get(name), "image/webp")
+            print(f"\rWysyłanie: {i}/{len(added)}", end="\n" if i == len(added) else "", flush=True)
+    if after != before:
+        save_index(store, after)
+    gone = [p for k, p in old.items() if k not in new]
+    for photo in gone:
+        for name in files_of(photo):
+            store.delete(name)
+    return len(added), len(gone), kept
+
+
+def main(remove: bool = False) -> int:
+    load_env()
+    ORIGINALS.mkdir(exist_ok=True)
+    local = LocalStore()
+    current = scan(ORIGINALS, local)
+    if not any(a["photos"] for a in current.values()):
+        print("Galeria/ jest pusta. Załóż w niej folder na album, np. Galeria/2026-08 Gruzja/, i wrzuć zdjęcia.")
+        return 1
+    result = publish(current, local, local, remove)
+    where, r2 = "lokalnie (brak kluczy R2 w .env)", r2_from_env()
+    if r2:
+        try:
+            result = publish(current, r2, local, remove)
+        except urllib.error.HTTPError as err:
+            print(f"\nR2 odmówiło: {err.code} {err.reason}. Sprawdź klucze w .env i czy token ma prawo zapisu.")
+            return 1
+        except OSError as err:
+            print(f"\nBrak połączenia z R2: {err}. Uruchom ponownie, nic nie zginęło.")
+            return 1
+        where = "w R2"
+    added, gone, kept = result
+    print(f"Gotowe {where}: dodane {added}, usunięte {gone}.")
+    if kept:
+        print(f"{kept} zdjęć nie ma już na dysku, ale zostały w galerii. Żeby je zdjąć: tools/galeria.py --usun")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main("--usun" in sys.argv[1:]))
