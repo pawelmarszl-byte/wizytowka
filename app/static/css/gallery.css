@@ -1,39 +1,106 @@
-/* /galeria: loaded after offclock.css, whose colours, type, buttons and photo viewer it reuses. */
+/* /galeria: loaded after offclock.css, whose photo viewer and type it reuses. The look is a nod to the Polish School of
+   Posters: flat cut-paper shapes, painted lettering, one visual joke (see partials/gallery_poster.html). */
 @view-transition { navigation: none; }
 
-main.wrap { padding-block: 32px 96px; }
-.g-title { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem); font-weight: 800; line-height: 1.03; letter-spacing: -.035em; }
-.g-count, .albums span { font: 400 .8rem/1.5 var(--f-mono); color: var(--mist); }
-.g-count { margin-top: 10px; }
-.story { margin-top: 16px; }
-.logout {
-  padding: .65em 0; border: 0; background: none; cursor: pointer; color: var(--mist);
-  font: 500 .92rem/1 var(--f-display); text-decoration: underline; text-underline-offset: .25em;
+:root {
+  --ink: #15120f;
+  --red: #d63d2a;
+  --sun: #f2b22e;
+  --lake: #17707a;
+  --paper: #f5e8cd;
+  --f-brush: "Caveat Brush", "Segoe Print", "Bradley Hand", cursive;
+  --night: var(--ink); --snow: var(--paper); --mist: #c9bca2; --slate: #231e19; --amber: var(--sun);
 }
-.logout:hover { color: var(--snow); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cut { fill: var(--paper); }
+.cut .is-sun { fill: var(--sun); }
 
-/* album list */
-.albums { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 36px 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.albums a { display: grid; text-decoration: none; }
-.albums img { width: 100%; aspect-ratio: 3 / 2; object-fit: contain; border-radius: 4px; background: var(--slate); margin-bottom: 12px; }
-.albums strong { font: 700 1.2rem/1.3 var(--f-display); letter-spacing: -.015em; }
-.albums a:hover strong { color: var(--amber); }
+main.wrap { padding-block: 24px 96px; }
+.topbar form { margin: 0; }
+.back { border-color: transparent; background: none; backdrop-filter: none; padding-left: 0; font: 400 1.3rem/1 var(--f-brush); }
+.back:hover { background: none; border-color: transparent; color: var(--sun); }
+.logout { padding: .5em 0; border: 0; background: none; cursor: pointer; color: var(--mist); font: 400 1.3rem/1 var(--f-brush); }
+.logout:hover { color: var(--sun); }
+.g-title { font: 400 clamp(3.4rem, 2rem + 7vw, 7rem)/.9 var(--f-brush); letter-spacing: -.01em; color: var(--sun); }
+.g-count { margin-top: 12px; font: 400 1.4rem/1.2 var(--f-brush); color: var(--mist); }
+.story { margin-top: 20px; }
+
+/* ------------------------------------------------------------------ login poster */
+.g-login { background: #2b2824; min-height: 100svh; }
+.g-login .topbar { position: absolute; inset: 0 0 auto; }
+.g-login main.wrap { min-height: 100svh; padding-block: 24px; display: grid; place-items: center; }
+.poster {
+  position: relative; container-type: inline-size; width: min(100%, 640px, (100svh - 48px) * .7); min-width: min(100%, 400px);
+  overflow: hidden; background: var(--red); box-shadow: 0 2px 3px rgba(0, 0, 0, .5), 0 30px 60px -20px rgba(0, 0, 0, .7);
+}
+.poster-art { width: 100%; margin-bottom: -2px; }
+.ink, .lid { fill: var(--ink); }
+.eye-white { fill: var(--paper); }
+.eye-edge { fill: none; stroke: var(--ink); stroke-width: 16; }
+.iris-rim { fill: var(--sun); }
+.iris-lake { fill: var(--lake); }
+.iris-rays { fill: var(--paper); opacity: .85; }
+.veins { display: none; fill: none; stroke: var(--red); stroke-width: 7; stroke-linejoin: bevel; }
+.is-wrong .veins { display: block; }
+.is-wrong .iris-rim { fill: var(--red); }
+.iris { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+.lid { transform: translateY(-400px); transition: transform .28s cubic-bezier(.6, 0, .3, 1); }
+.lash-line { fill: none; stroke: var(--paper); stroke-width: 11; stroke-linecap: round; opacity: 0; transition: opacity .12s; }
+.poster:has([name="user"]:focus) .iris { transform: translate(-46px, 34px); }
+.poster:has([name="password"]:focus) .lid { transform: none; }
+.poster:has([name="password"]:focus) .lash-line { opacity: 1; transition-delay: .2s; }
+
+.poster-form {
+  display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 10px 4cqw; padding: 4px 6cqw 4cqw;
+  background: var(--ink); color: var(--paper); font-family: var(--f-brush);
+}
+.poster-form label { display: grid; min-width: 0; font-size: 1.5rem; line-height: 1; }
+.poster-form input {
+  width: 100%; min-width: 0; padding: .3em .1em .15em; border: 0; border-bottom: 4px solid var(--paper); border-radius: 0;
+  background: transparent; color: var(--sun); font: 400 1.6rem/1.2 var(--f-brush); caret-color: var(--red);
+}
+.poster-form input:focus { outline: none; border-bottom-color: var(--sun); }
+.poster-form input:autofill { -webkit-text-fill-color: var(--sun); box-shadow: inset 0 0 0 99px var(--ink); caret-color: var(--red); }
+.poster-form button {
+  padding: .5em .8em .45em; border: 0; cursor: pointer; background: var(--sun); color: var(--ink); font: 400 1.6rem/1 var(--f-brush);
+  clip-path: polygon(4px 4px, calc(100% - 3px) 0, 100% calc(100% - 5px), 0 100%); transition: background .15s, rotate .15s;
+}
+.poster-form button:hover, .poster-form button:focus-visible { background: var(--paper); rotate: -2deg; }
+.poster-note { grid-column: 1 / -1; margin-top: 8px; font-size: 1.15rem; line-height: 1.2; color: var(--mist); }
+.is-wrong .poster-note { color: var(--sun); }
+@container (max-width: 470px) {
+  .poster-form { grid-template-columns: 1fr; gap: 20px; }
+  .poster-form button { padding-block: .65em .6em; margin-top: 6px; }
+  .poster-note { margin-top: 0; }
+}
+
+/* ------------------------------------------------------------------ albums: each one a small poster, photo uncropped */
+.g-letters svg { width: min(100%, 620px); }
+.albums { list-style: none; margin: 48px 0 0; padding: 0; display: grid; align-items: start; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.albums a { display: block; padding: 16px 16px 18px; text-decoration: none; background: var(--red); color: var(--paper); transition: rotate .2s; }
+.albums li:nth-child(4n+2) a { background: var(--sun); color: var(--ink); }
+.albums li:nth-child(4n+3) a { background: var(--lake); }
+.albums li:nth-child(4n) a { background: var(--paper); color: var(--ink); }
+.albums a:hover { rotate: -1deg; }
+.albums img { width: 100%; margin-bottom: 16px; }
+.albums strong { display: block; font: 400 2.9rem/.95 var(--f-brush); overflow-wrap: anywhere; }
+.albums span { font: 400 1.3rem/1.3 var(--f-brush); }
 
 /* one album: rows of equal height, nothing cropped (width and growth both follow the aspect ratio) */
-.wall { --row: 250px; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+.wall { --row: 250px; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
 .wall::after { content: ""; flex: 1000 1 0; }
-.wall a { flex: var(--ar) 1 calc(var(--ar) * var(--row)); min-width: 0; border-radius: 3px; overflow: hidden; background: var(--slate); cursor: zoom-in; align-self: flex-start; }
+.wall a { flex: var(--ar) 1 calc(var(--ar) * var(--row)); min-width: 0; background: var(--slate); cursor: zoom-in; align-self: flex-start; }
 .wall img { width: 100%; }
-
-/* login */
-.login { width: min(100%, 340px); margin: 10vh auto 0; display: grid; gap: 18px; }
-.login h1 { font-size: 2.4rem; font-weight: 800; }
-.login label { display: grid; gap: 6px; font: 500 .92rem/1.4 var(--f-display); }
-.login input { padding: .7em .8em; border: 1px solid var(--dusk); border-radius: 6px; background: var(--slate); color: var(--snow); font: 400 1rem/1.3 var(--f-display); }
-.login button { padding: .85em; border: 0; border-radius: 6px; background: var(--amber); color: var(--night); font: 700 1rem/1 var(--f-display); cursor: pointer; }
-.login button:hover { background: var(--snow); }
-.note { color: var(--amber); }
 
 @media (max-width: 760px) {
   .wall { --row: 130px; gap: 5px; }
+  /* on a phone the poster is the whole screen */
+  .g-login { background: var(--ink); }
+  .g-login .topbar { position: static; background: var(--red); padding-block: 12px 0; }
+  .g-login main.wrap { min-height: 0; padding: 0; }
+  .poster { width: 100%; min-width: 0; box-shadow: none; }
+  .poster-form { padding: 8px 20px 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iris, .lid, .lash-line, .albums a, .poster-form button { transition: none; }
 }

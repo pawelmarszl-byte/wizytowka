@@ -1,0 +1,33 @@
+{# The login poster: a wooded hill that is an eye. Spruces are the lashes, the pupil is a keyhole. gallery.css moves
+   the eye: it glances at the login field and closes while the password is typed. #}
+<svg class="poster-art" viewBox="0 0 1000 960" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="rough" color-interpolation-filters="sRGB" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="9"/>
+    </filter>
+    <clipPath id="almond"><path d="M165 750C262 604 392 556 506 558 640 560 762 632 840 744 742 862 622 906 500 906 372 906 250 850 165 750Z"/></clipPath>
+  </defs>
+  <g transform="translate(6 24)" filter="url(#rough)">{% include "partials/gallery_letters.html" %}</g>
+  <g class="ink" filter="url(#rough)">
+    <path d="M-20 860 90 722C196 566 346 486 505 482 672 482 812 572 908 724L1020 826V990H-20Z"/>
+    {% for x, y, turn, size in [(112, 706, -62, 0.8), (172, 626, -49, 1), (252, 560, -35, 0.92), (340, 514, -22, 1.12), (432, 490, -8, 1),
+                                (526, 484, 4, 1.18), (620, 498, 15, 0.95), (712, 536, 27, 1.1), (796, 598, 40, 0.9), (866, 676, 54, 1)] %}
+    <path transform="translate({{ x }} {{ y }}) rotate({{ turn }}) scale({{ size }}) translate(0 20)"
+          d="M-10 48-7-8-34-4-14-38-26-38-8-72-16-74 2-122 16-72 8-72 28-36 14-38 34-6 8-8 10 48Z"/>
+    {% endfor %}
+  </g>
+  <g clip-path="url(#almond)">
+    <path class="eye-white" d="M100 500H900V960H100Z"/>
+    <g class="veins"><path d="M190 748 268 734 300 752 346 740M250 800 312 786 348 804M812 742 742 730 706 750 664 738M770 806 704 790 672 808"/></g>
+    <g class="iris"><g filter="url(#rough)">
+      <circle class="iris-rim" cx="502" cy="732" r="158"/>
+      <circle class="iris-lake" cx="500" cy="730" r="134"/>
+      <path class="iris-rays" d="M500 604 512 660 486 662ZM592 640 556 688 538 672ZM626 734 568 744 568 720ZM590 824 540 786 558 770ZM498 858 488 802 514 802ZM408 820 444 772 462 788ZM374 728 432 718 432 744ZM410 638 462 676 444 692Z"/>
+      <path class="ink" d="M500 658C540 656 560 690 552 720 548 738 536 746 528 752L548 818 452 820 474 752C456 742 446 726 448 704 452 676 474 660 500 658Z"/>
+    </g></g>
+    <path class="lid" d="M100 480H900V930H100Z"/>
+  </g>
+  <path class="eye-edge" filter="url(#rough)" d="M165 750C262 604 392 556 506 558 640 560 762 632 840 744 742 862 622 906 500 906 372 906 250 850 165 750Z"/>
+  <path class="lash-line" d="M176 756C262 852 374 900 500 902 624 902 736 860 830 752"/>
+</svg>

@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{ album.title ~ " · " if album else "" }}Galeria</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0b1216">
+  <meta name="theme-color" content="{{ "#d63d2a" if view == "login" else "#15120f" }}">
   <link rel="icon" href="{{ asset('img/logo.svg') }}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/offclock.css') }}">
   <link rel="stylesheet" href="{{ asset('css/gallery.css') }}">
   {% if album %}<script src="{{ asset('js/gallery.js') }}" defer></script>{% endif %}
 </head>
-<body>
+<body class="g-{{ view }}">
   {% macro count(n) %}{{ n }} {{ "zdjęcie" if n == 1 else ("zdjęcia" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "zdjęć") }}{% endmacro %}
   <nav class="topbar wrap" aria-label="Nawigacja">
     {% if album %}<a class="back" href="/galeria"><span aria-hidden="true">←</span> Albumy</a>
@@ -26,13 +26,16 @@
 
   <main class="wrap">
     {% if view == "login" %}
-    <form class="login" method="post" action="/galeria/login">
-      <h1>Galeria</h1>
-      <input type="hidden" name="album" value="{{ wanted }}">
-      <label>Login <input name="user" autocomplete="username" autocapitalize="none" required autofocus></label>
-      <label>Hasło <input name="password" type="password" autocomplete="current-password" required></label>
-      {% if wrong %}<p class="note" role="alert">Zły login lub hasło.</p>{% endif %}
-      <button>Wejdź</button>
+    <form class="poster{% if wrong %} is-wrong{% endif %}" method="post" action="/galeria/login">
+      <h1 class="sr-only">Galeria</h1>
+      {% include "partials/gallery_poster.html" %}
+      <div class="poster-form">
+        <input type="hidden" name="album" value="{{ wanted }}">
+        <label>login <input name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></label>
+        <label>hasło <input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Wejdź</button>
+        <p class="poster-note"{% if wrong %} role="alert"{% endif %}>{{ "Zły login lub hasło. Spróbuj jeszcze raz." if wrong else "Zdjęcia: Paweł Marszałek" }}</p>
+      </div>
     </form>
 
     {% elif view == "error" %}
@@ -56,7 +59,8 @@
     </div>
 
     {% else %}
-    <h1 class="g-title">Galeria</h1>
+    <h1 class="g-letters"><span class="sr-only">Galeria</span>
+      <svg viewBox="30 0 925 280" aria-hidden="true" focusable="false">{% include "partials/gallery_letters.html" %}</svg></h1>
     {% if albums %}
     <ul class="albums">
       {% for a in albums %}
