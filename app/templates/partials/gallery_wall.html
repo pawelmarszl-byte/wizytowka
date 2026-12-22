@@ -18,6 +18,7 @@
         <p class="when">{% if album.dates %}{{ album.dates }}, {% endif %}{{ count(album.photos | length) }}</p>
         {% if album.intro %}<p>{{ album.intro }}</p>{% endif %}
         <p class="cue" aria-hidden="true">Przewijaj <span>→</span></p>
+        <button class="show-start" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2 21 12 5 22Z"/></svg>Pokaz</button>
       </div>
       {% if tiles %}
       <div class="stage is-tiles"><canvas id="shards" role="img" aria-label="Mozaika: zielona papuga na tle wież i słońca. Przejedź po niej, a kafle się rozsypią."></canvas></div>
@@ -108,6 +109,12 @@
   </section>
   {% endfor %}
 </main>
+
+{# steps for a mouse, or for the pointer that a TV remote moves; gallery.js shows them #}
+{% macro step(way, label) %}<button class="step is-{{ way }}" type="button" aria-label="{{ label }}" hidden><svg viewBox="0 0 100 100" aria-hidden="true">
+  {% if tiles %}<circle class="step-disc edge" cx="50" cy="50" r="45" fill="url(#f-white)"/>{% else %}<path class="step-disc" d="M8 14 47 5 93 11 96 52 90 92 44 96 6 88 3 47Z"/>{% endif %}
+  <path class="step-arrow" d="M36 20 74 50 36 80 45 50Z"/></svg></button>{% endmacro %}
+{{ step("prev", "Poprzedni ekran") }}{{ step("next", "Następny ekran") }}
 
 <div class="road" aria-hidden="true"><i></i>
   <div id="car">{% if tiles %}<svg viewBox="-84 -58 150 96">{{ mosaic.bird() }}</svg>{% else %}<svg viewBox="0 0 150 82"><path class="m-red" d="M6 62 8 40 34 34 50 10 108 8 122 32 144 38 146 62Z"/><path class="m-paper" d="M44 32 56 16 78 15 78 32ZM84 15 104 14 115 31 84 32Z"/>

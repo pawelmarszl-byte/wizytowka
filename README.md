@@ -174,6 +174,8 @@ the date they were taken. The fields are described in `tools/galeria.py`, the cu
 With `"styl": "mozaika"` a story is drawn in broken tiles instead of cut paper (`app/static/css/mozaika.css`, `app/static/js/mozaika.js`,
 `app/templates/partials/gallery_mosaic.html`). `tools/mozaika.py` generates the tiles. The map of Barcelona is © OpenStreetMap contributors (ODbL).
 
+For a TV: the arrows at the sides work with the pointer of a remote, and "Pokaz" on the first scene runs the album by itself in full screen. OK or a click stops it.
+
 The script reads `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` from `.env`; the site needs
 the same four variables on Render (a read-only token is enough there). Without them everything works from
 `.galeria-web/` on disk, which is handy for a local preview.

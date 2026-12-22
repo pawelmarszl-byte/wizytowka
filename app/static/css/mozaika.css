@@ -43,6 +43,7 @@
 
 @media (min-width: 761px) { .style-mozaika .fact.has-photos { display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-content: center; width: min(100%, 1060px); } .style-mozaika .has-photos .snaps { grid-area: 1 / 2 / 3; margin: 0; } .style-mozaika .snaps { flex-direction: column; } .style-mozaika .snaps img { width: auto; height: auto; max-width: min(34vw, 460px); max-height: clamp(150px, var(--h) - 330px, 420px); } .style-mozaika .has-photos h3 { align-self: end; } }
 
+@media (min-width: 761px) { .style-mozaika .is-opening .words { min-width: min-content; } }
 /* the opening picture falls together from shards */
 .stage.is-tiles { flex: none; } #shards { display: block; width: min(56vw, 900px, (var(--h) - 90px) * 1.25); aspect-ratio: 5 / 4; touch-action: pan-x; margin-top: -30px; }
 
@@ -58,6 +59,10 @@
 .style-mozaika .geo a:is(:hover, :focus-visible) text { fill: var(--red); }
 .style-mozaika .dock .geo-sea { fill: #2463b4; } .style-mozaika .dock .geo-land { fill: #f4ead7; } .style-mozaika .dock .geo-road { stroke: #cbb78d; stroke-width: 5; }
 .style-mozaika .dock .geo { width: 126px; overflow: hidden; border-radius: 10px; } .style-mozaika .dock .geo-done { stroke-width: 20; } .style-mozaika .geo-car g g { scale: 1; }
+
+/* steps and the show button, round like the rosettes */
+.step .edge { stroke-width: 5; } .style-mozaika .step:is(:hover, :focus-visible) .step-disc { fill: url(#f-sun); }
+.style-mozaika .show-start { clip-path: none; border-radius: 999px; background: var(--red); } .style-mozaika .show-start:is(:hover, :focus-visible) { background: var(--sun); }
 
 /* the parrot */
 .b-body, .b-tail { fill: #6aa540; } .b-body2 { fill: #477f2c; } .b-face { fill: #d9dccf; } .b-beak { fill: #e9a36a; } .b-eye { fill: #16243f; } .b-blue { fill: #2463b4; }
@@ -102,7 +107,7 @@
   .style-mozaika #car { width: 84px; } .is-stop + .scene .rosette.is-left, .is-stop .rosette { display: none; }
   .style-mozaika .dock .geo { width: 92px; } .style-mozaika .dock li small { display: none; }
 }
-@media (max-height: 520px) {
+@media (max-height: 560px) {
   .style-mozaika .ridge { height: 40px; } .style-mozaika .ridge-far { height: 62px; } .style-mozaika #car { width: 64px; bottom: 6px; }
   .style-mozaika .sheet, .style-mozaika .is-tall .sheet { --photo: calc(var(--h) - 82px); padding: 8px; }
   .style-mozaika .words h1, .style-mozaika .words h2, .style-mozaika .is-region h3 { font-size: 2.4rem; } .style-mozaika .fact { border-width: 9px; padding: 14px 30px; } .style-mozaika .fact h3 { font-size: 2rem; }

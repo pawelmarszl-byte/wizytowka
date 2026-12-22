@@ -156,6 +156,7 @@ class GalleryTest(unittest.TestCase):
         page = self.c.get("/galeria/2025-02-francja").text
         self.assertTrue(all(x in page for x in ("mozaika.css", "mozaika.js", 'id="shards"', "data-years", "Plan Cerdy", "Algieria", "openstreetmap.org")))
         self.assertNotIn("runner.js", page)
+        self.assertEqual((page.count('class="step is-'), page.count('class="show-start"')), (2, 1))
         self.assertNotIn("mozaika", self.c.get("/galeria/2026-08-gruzja").text)
         story["styl"] = "../zly"  # only known looks are used
         self.assertEqual(album_from("x", {**read_index(self.remote)["2025-02-francja"], "story": story}).style, "")

@@ -15,7 +15,7 @@
   function nearest() { return Math.max(0, Math.min(scenes.length - 1, Math.round(strip.scrollLeft / strip.clientWidth))); }
   function stop() { cancelAnimationFrame(frame); frame = 0; }
   function goTo(i) {
-    here = Math.max(0, Math.min(scenes.length - 1, i));
+    here = Math.max(0, Math.min(scenes.length - 1, i)); ahead();
     var from = strip.scrollLeft, to = placeOf(here), start = null, screens = Math.abs(to - from) / strip.clientWidth;
     stop();
     if (calm) { strip.scrollLeft = to; return; }
@@ -29,6 +29,11 @@
       frame = t < 1 ? requestAnimationFrame(move) : 0;
     });
   }
+
+  // photos of the next scenes load before they are needed, a TV is slow
+  function ahead() { scenes.slice(here, here + 4).forEach(function (s) { list("img[loading=lazy]", s).forEach(function (m) { m.loading = "eager"; }); }); }
+  // full screen for the film only, or for the whole page as in the slide show?
+  function theatre() { var f = document.fullscreenElement || document.webkitFullscreenElement; return !!f && f !== document.documentElement; }
 
   // a wheel notch is one step; the long tail of a trackpad swipe is not a second one
   var sum = 0, lastWheel = 0, lastSize = 0, lockedUntil = 0;
@@ -48,12 +53,14 @@
   strip.addEventListener("touchstart", stop, { passive: true });
 
   document.addEventListener("keydown", function (e) {
-    if (e.target.tagName === "VIDEO" || document.fullscreenElement) return; // the player's own keys
+    if (e.target.tagName === "VIDEO" && !showing || theatre()) return; // the player's own keys
     if (viewer && viewer.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (showing && (e.key === "Enter" || e.key === " " || e.key === "Escape")) { e.preventDefault(); endShow(); return; }
+    if (/^(INPUT|BUTTON)$/.test(e.target.tagName) && e.key === " ") return;
     var to = { ArrowRight: here + 1, ArrowDown: here + 1, PageDown: here + 1, ArrowLeft: here - 1, ArrowUp: here - 1, PageUp: here - 1,
                Home: 0, End: scenes.length - 1 }[e.key];
     if (e.key === " " && e.target === strip) to = here + (e.shiftKey ? -1 : 1);
-    if (to !== undefined) { e.preventDefault(); goTo(to); }
+    if (to !== undefined) { e.preventDefault(); goTo(to); if (showing) plan(); }
   });
   // Tab lands on a photo off screen: bring its scene in
   strip.addEventListener("focusin", function (e) {
@@ -81,6 +88,60 @@
   }
   window.addEventListener("pointerup", drop);
   window.addEventListener("pointercancel", drop);
+
+  /* ---------------------------------------------------------------- steps at the sides, and the slide show */
+  var steps = [document.querySelector(".step.is-prev"), document.querySelector(".step.is-next")], start = document.querySelector(".show-start"),
+      showing = false, waiting = 0, idle = 0, lock = null, root = document.documentElement;
+  steps.forEach(function (b, n) { b.addEventListener("click", function () { goTo(here + (n ? 1 : -1)); if (showing) plan(); }); });
+
+  // how long a scene stays: long enough to read it, or to see its animation through
+  function stay(s) {
+    if (s === scenes[0]) return 900;
+    var text = list("p, h3", s).reduce(function (n, p) { return n + p.textContent.length; }, 0), read = s.matches(".is-photo") ? 6500 : Math.min(17000, 4000 + text * 52);
+    return Math.max(read, calm ? 0 : s.matches("[data-play]") ? 16500 : s.matches("[data-years]") ? 14500 : s.matches("[data-zoom]") ? 10000 : 0);
+  }
+  function plan() {
+    var s = scenes[here], video = s.matches("[data-film]") && s.querySelector("video");
+    clearTimeout(waiting);
+    if (!video) { waiting = setTimeout(further, stay(s) + (calm ? 0 : 1000)); return; }
+    waiting = setTimeout(function () {
+      function skip() { if (showing && scenes[here] === s) waiting = setTimeout(further, 5000); }
+      video.onended = function () { if (showing && scenes[here] === s) further(); };
+      var played = video.play(); if (played && played.catch) played.catch(skip);
+    }, 2500);
+  }
+  function further() { if (here >= scenes.length - 1) { endShow(); return; } goTo(here + 1); plan(); }
+  function rest() { // the pointer and the steps go away when nobody moves
+    clearTimeout(idle); root.classList.remove("is-idle");
+    if (showing) idle = setTimeout(function () { root.classList.add("is-idle"); }, 2500);
+  }
+  function awake() { // keep the screen on
+    if (showing && navigator.wakeLock && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { if (showing) lock = l; else l.release(); }, function () {});
+  }
+  function beginShow() {
+    var full = root.requestFullscreen || root.webkitRequestFullscreen, asked;
+    showing = true; rest(); awake(); plan();
+    try { asked = full && full.call(root); if (asked && asked.catch) asked.catch(function () {}); } catch (err) { /* the show works in the window too */ }
+  }
+  function endShow() {
+    if (!showing) return;
+    showing = false; clearTimeout(waiting); rest();
+    if (lock) { lock.release(); lock = null; }
+    films.forEach(function (f) { f.video.pause(); });
+    var leave = document.exitFullscreen || document.webkitExitFullscreen, left;
+    if (leave && (document.fullscreenElement || document.webkitFullscreenElement)) { left = leave.call(document); if (left && left.catch) left.catch(function () {}); }
+  }
+  start.hidden = false; start.addEventListener("click", beginShow);
+  document.addEventListener("pointermove", rest);
+  document.addEventListener("visibilitychange", awake);
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (type) {
+    document.addEventListener(type, function () { if (!document.fullscreenElement && !document.webkitFullscreenElement) endShow(); });
+  });
+  // OK on the remote or a click anywhere stops the show; the steps keep it going
+  document.addEventListener("click", function (e) {
+    if (!showing || e.target.closest(".step")) return;
+    e.preventDefault(); e.stopPropagation(); endShow();
+  }, true);
 
   /* ---------------------------------------------------------------- car, maps and hills follow the wall */
   var marks = list(".dock li"), chapters = list(".chapter"), car = document.getElementById("car"), wheels = list(".wheel"),
@@ -118,6 +179,7 @@
     queued = false;
     var x = strip.scrollLeft, w = strip.clientWidth, at = x / w, all = Math.max(1, scenes.length - 1);
     if (!frame) here = nearest();
+    steps[0].hidden = here === 0; steps[1].hidden = here === scenes.length - 1;
     // the road: from edge to edge over the whole album
     var along = Math.min(1, at / all), px = along * (w - car.clientWidth - 24) + 12;
     car.style.transform = "translate(" + px.toFixed(1) + "px," + (calm ? 0 : Math.sin(x / 40) * 1.2).toFixed(1) + "px)";
@@ -140,7 +202,7 @@
       });
     }
     films.forEach(function (f) {
-      if (Math.abs(at - f.at) > .5 && !f.video.paused && !document.fullscreenElement && !f.video.webkitDisplayingFullscreen) f.video.pause();
+      if (Math.abs(at - f.at) > .5 && !f.video.paused && !theatre() && !f.video.webkitDisplayingFullscreen) f.video.pause();
     });
     if (calm) return;
     plays.forEach(function (p) {
