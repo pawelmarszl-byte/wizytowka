@@ -503,3 +503,38 @@ main.wrap { padding-block: 24px 96px; }
 @media (min-width: 761px) and (min-height: 441px) and (max-height: 560px) {
   .scene, .scene.is-region { padding-inline: 66px; gap: 24px; } .is-region > svg, .is-region > .region, .is-stop > .geo-big { flex-shrink: 1; min-width: 0; height: auto; }
 }
+
+/* ------------------------------------------------------------------ the photos come first: on a computer or a TV a photo gets the whole
+   screen, on quiet dark ground, without the bar, the hills and the scenery. Those stay with the maps and the facts. */
+.g-album { --full: 100svh; --dark: #17130f; }
+@supports not (height: 1svh) { .g-album { --full: 100vh; } }
+@media (min-width: 761px) and (min-height: 441px) {
+  .js .strip { height: var(--full); }
+  .js .strip .scene { height: var(--h); }
+  .js .strip .ridge { bottom: var(--dock); }
+  .js .road, .js .dock { position: fixed; left: 0; right: 0; bottom: var(--dock); z-index: 4; transition: transform .5s cubic-bezier(.3, 0, .2, 1); }
+  .js .dock { bottom: 0; }
+  .js.on-photo .road, .js.on-photo .dock { transform: translateY(calc(var(--dock) + 160px)); }
+  .js.on-photo.is-peek .dock, .js.on-photo .dock:focus-within { transform: none; }
+  .js.on-photo .chapter + .chapter { clip-path: inset(0 0 0 16px); } /* no torn edge of the next colour beside a photo */
+  .js.on-photo .step { top: calc(var(--full) / 2 - 38px); }
+
+  .js .strip .scene.is-photo { height: var(--full); padding: 0; background: var(--dark); }
+  .js .is-photo .decor, .js .is-photo .rosette { display: none; }
+  .js .scene.is-photo .sheet {
+    --edge: 5px; flex: none; width: min(100vw - 24px, (var(--full) - 24px - 2 * var(--edge)) * var(--ar) + 2 * var(--edge));
+    padding: var(--edge); rotate: 0deg; clip-path: none; border-radius: 0;
+  }
+  .js .is-photo figcaption {
+    position: absolute; left: 22px; bottom: 22px; width: auto; max-width: 46vw; padding: 10px 16px 9px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+    text-align: left; color: #fbf6ea; background: rgba(15, 12, 10, .74); transition: opacity .8s;
+  }
+  .js .is-photo.is-tall figcaption { padding: 0; background: none; max-width: max(150px, (100vw - var(--full) * var(--ar)) / 2 - 50px); }
+  .js .is-photo figcaption span { font-size: 1.55rem; line-height: 1.12; } .js .is-photo figcaption small { font-size: 1.05rem; opacity: .8; }
+  .js.is-read .is-photo figcaption { opacity: 0; }
+
+  /* photos beside a text: next to it and as large as the screen allows */
+  .js .g-album .fact.has-photos { display: grid; grid-template-columns: minmax(270px, 1fr) auto; column-gap: clamp(24px, 3vw, 54px); align-content: center; width: min(100%, 1500px); }
+  .js .g-album .has-photos h3 { align-self: end; } .js .g-album .has-photos > .snaps { grid-area: 1 / 2 / 3; flex-flow: row nowrap; align-items: center; margin: 0; }
+  .js .g-album .has-photos .snaps img { width: auto; height: auto; max-width: 46vw; max-height: calc(var(--h) - 230px); } .js .g-album .has-photos .snaps a:not(:only-child) img { max-width: 24vw; }
+}

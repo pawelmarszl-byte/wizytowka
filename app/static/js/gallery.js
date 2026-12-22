@@ -91,7 +91,7 @@
 
   /* ---------------------------------------------------------------- steps at the sides, and the slide show */
   var steps = [document.querySelector(".step.is-prev"), document.querySelector(".step.is-next")], start = document.querySelector(".show-start"),
-      showing = false, waiting = 0, idle = 0, lock = null, root = document.documentElement;
+      showing = false, waiting = 0, idle = 0, reading = 0, shown = -1, lock = null, root = document.documentElement;
   steps.forEach(function (b, n) { b.addEventListener("click", function () { goTo(here + (n ? 1 : -1)); if (showing) plan(); }); });
 
   // how long a scene stays: long enough to read it, or to see its animation through
@@ -113,7 +113,17 @@
   function further() { if (here >= scenes.length - 1) { endShow(); return; } goTo(here + 1); plan(); }
   function rest() { // the pointer and the steps go away when nobody moves
     clearTimeout(idle); root.classList.remove("is-idle");
-    if (showing) idle = setTimeout(function () { root.classList.add("is-idle"); }, 2500);
+    if (showing || root.classList.contains("on-photo")) idle = setTimeout(function () { root.classList.add("is-idle"); }, 2500);
+  }
+  // a photo has the screen to itself: the bar leaves, the caption goes once it has been read, a moving pointer brings it back
+  function caption() {
+    clearTimeout(reading); root.classList.remove("is-read");
+    reading = setTimeout(function () { root.classList.add("is-read"); }, 5000);
+  }
+  function arrive() {
+    if (shown === here) return;
+    shown = here; root.classList.toggle("on-photo", scenes[here].matches(".is-photo")); root.classList.remove("is-peek"); caption();
+    if (!root.classList.contains("is-idle")) rest();
   }
   function awake() { // keep the screen on
     if (showing && navigator.wakeLock && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { if (showing) lock = l; else l.release(); }, function () {});
@@ -132,7 +142,12 @@
     if (leave && (document.fullscreenElement || document.webkitFullscreenElement)) { left = leave.call(document); if (left && left.catch) left.catch(function () {}); }
   }
   start.hidden = false; start.addEventListener("click", beginShow);
-  document.addEventListener("pointermove", rest);
+  ["pointermove", "pointerdown"].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      if (type === "pointermove" && !e.movementX && !e.movementY) return; // the page moved, not the pointer
+      rest(); caption(); root.classList.toggle("is-peek", !showing && e.clientY > window.innerHeight - (root.classList.contains("is-peek") ? 130 : 60)); // the bar, for whoever reaches for it
+    });
+  });
   document.addEventListener("visibilitychange", awake);
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (type) {
     document.addEventListener(type, function () { if (!document.fullscreenElement && !document.webkitFullscreenElement) endShow(); });
@@ -179,7 +194,7 @@
     queued = false;
     var x = strip.scrollLeft, w = strip.clientWidth, at = x / w, all = Math.max(1, scenes.length - 1);
     if (!frame) here = nearest();
-    steps[0].hidden = here === 0; steps[1].hidden = here === scenes.length - 1;
+    arrive(); steps[0].hidden = here === 0; steps[1].hidden = here === scenes.length - 1;
     // the road: from edge to edge over the whole album
     var along = Math.min(1, at / all), px = along * (w - car.clientWidth - 24) + 12;
     car.style.transform = "translate(" + px.toFixed(1) + "px," + (calm ? 0 : Math.sin(x / 40) * 1.2).toFixed(1) + "px)";

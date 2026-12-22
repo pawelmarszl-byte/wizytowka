@@ -115,3 +115,7 @@
   .style-mozaika .geo-big { width: min(48vw, (var(--h) - 60px) * 1.42); } .is-works .words { width: 40%; } .years { margin-top: 4px; } .years output { min-height: 5.2em; font-size: .95rem; } .years b { font-size: 2.2rem; } .rosette { width: 130px; }
   .style-mozaika .dock .geo { width: 60px; }
 }
+@media (min-width: 761px) and (min-height: 441px) {
+  .style-mozaika { --dark: #0d1526; }
+  .js .style-mozaika .scene.is-photo .sheet { --edge: 7px; border-radius: 6px; box-shadow: none; } .js .style-mozaika .is-photo .sheet img { outline: 0; }
+}
