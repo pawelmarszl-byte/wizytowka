@@ -53,6 +53,8 @@
     <figure class="scene is-photo{{ ' is-tall' if p.h > p.w }}{{ ' is-old' if p.credit }}" style="--ar: {{ '%.3f' | format(p.w / p.h) }}; --tilt: {{ [-0.6, 0.5, -0.4, 0.7][n.i % 4] }}deg">
       {% if tiles %}{{ mosaic.rosette(k.i + stop, 'right' if k.i % 2 else 'left') }}{% endif %}
       {% if place %}{{ scenery.decor(place, k.i, 'right' if k.i % 2 and p.h <= p.w else 'left') }}{% endif %}
+      {# a tall photo leaves room on both sides of a wide screen #}
+      {% if p.h > p.w and (tiles or place) %}<div class="other-side">{% if tiles %}{{ mosaic.rosette(k.i + stop + 2, 'left' if k.i % 2 else 'right') }}{% else %}{{ scenery.decor(place, k.i + 1, 'right') }}{% endif %}</div>{% endif %}
       <a class="sheet" href="{{ gallery.url(p, 'l') }}" data-photo data-caption="{{ p.caption }}" data-when="{{ p.when if album.dates else '' }}">
         <img src="{{ gallery.url(p, 'l') }}" alt="{{ p.caption or (album.title ~ ', zdjęcie ' ~ n.i) }}" width="{{ p.w }}" height="{{ p.h }}"
              {% if n.i > 1 %}loading="lazy"{% endif %} decoding="async" draggable="false">

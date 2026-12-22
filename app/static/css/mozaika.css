@@ -116,6 +116,8 @@
   .style-mozaika .dock .geo { width: 60px; }
 }
 @media (min-width: 761px) and (min-height: 441px) {
-  .style-mozaika { --dark: #0d1526; }
+  .style-mozaika { --veil: rgba(10, 17, 34, .24); }
+  .style-mozaika .ground-1 { --veil: rgba(190, 122, 40, .38); } .style-mozaika .ground-2 { --veil: rgba(10, 17, 34, .24); }
+  .js .style-mozaika .is-tall .rosette { width: min(25vw, 46vh); } .js .style-mozaika .is-tall .rosette.is-left { left: -3vw; top: 9%; } .js .style-mozaika .is-tall .rosette.is-right { right: -3vw; top: 38%; }
   .js .style-mozaika .scene.is-photo .sheet { --edge: 7px; border-radius: 6px; box-shadow: none; } .js .style-mozaika .is-photo .sheet img { outline: 0; }
 }

@@ -409,6 +409,8 @@ main.wrap { padding-block: 24px 96px; }
 /* read from the sofa */
 @media (min-width: 1700px) and (min-height: 880px) { html { font-size: 122%; } }
 
+.other-side { display: none; }
+
 /* steps at the sides, and the slide show */
 .step { position: fixed; z-index: 5; top: calc(var(--h) / 2 - 38px); width: clamp(44px, 5vw, 92px); padding: 0; border: 0; background: none; cursor: pointer; opacity: .88; transition: opacity .3s, transform .2s; }
 .step[hidden], .show-start[hidden] { display: none; }
@@ -505,31 +507,32 @@ main.wrap { padding-block: 24px 96px; }
 }
 
 /* ------------------------------------------------------------------ the photos come first: on a computer or a TV a photo gets the whole
-   screen, on quiet dark ground, without the bar, the hills and the scenery. Those stay with the maps and the facts. */
-.g-album { --full: 100svh; --dark: #17130f; }
+   height, without the bar. The colour, the hills and the scenery of the place stay behind it, under a veil so that they do not outshine it. */
+.g-album { --full: 100svh; --veil: rgba(20, 15, 11, .28); }
 @supports not (height: 1svh) { .g-album { --full: 100vh; } }
 @media (min-width: 761px) and (min-height: 441px) {
   .js .strip { height: var(--full); }
   .js .strip .scene { height: var(--h); }
-  .js .strip .ridge { bottom: var(--dock); }
+  .js .strip .ridge { bottom: var(--dock); transition: bottom .5s cubic-bezier(.3, 0, .2, 1); }
+  .js.on-photo .strip .ridge { bottom: 0; }
   .js .road, .js .dock { position: fixed; left: 0; right: 0; bottom: var(--dock); z-index: 4; transition: transform .5s cubic-bezier(.3, 0, .2, 1); }
   .js .dock { bottom: 0; }
   .js.on-photo .road, .js.on-photo .dock { transform: translateY(calc(var(--dock) + 160px)); }
   .js.on-photo.is-peek .dock, .js.on-photo .dock:focus-within { transform: none; }
-  .js.on-photo .chapter + .chapter { clip-path: inset(0 0 0 16px); } /* no torn edge of the next colour beside a photo */
   .js.on-photo .step { top: calc(var(--full) / 2 - 38px); }
 
-  .js .strip .scene.is-photo { height: var(--full); padding: 0; background: var(--dark); }
-  .js .is-photo .decor, .js .is-photo .rosette { display: none; }
+  .js .strip .scene.is-photo { height: var(--full); padding: 0; background: var(--veil); }
   .js .scene.is-photo .sheet {
     --edge: 5px; flex: none; width: min(100vw - 24px, (var(--full) - 24px - 2 * var(--edge)) * var(--ar) + 2 * var(--edge));
     padding: var(--edge); rotate: 0deg; clip-path: none; border-radius: 0;
   }
+  .js .other-side { display: contents; }
+  .g-album .ground-2 { --veil: rgba(150, 92, 30, .34); }
   .js .is-photo figcaption {
     position: absolute; left: 22px; bottom: 22px; width: auto; max-width: 46vw; padding: 10px 16px 9px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
     text-align: left; color: #fbf6ea; background: rgba(15, 12, 10, .74); transition: opacity .8s;
   }
-  .js .is-photo.is-tall figcaption { padding: 0; background: none; max-width: max(150px, (100vw - var(--full) * var(--ar)) / 2 - 50px); }
+  .js .is-photo.is-tall figcaption { max-width: max(150px, (100vw - var(--full) * var(--ar)) / 2 - 50px); }
   .js .is-photo figcaption span { font-size: 1.55rem; line-height: 1.12; } .js .is-photo figcaption small { font-size: 1.05rem; opacity: .8; }
   .js.is-read .is-photo figcaption { opacity: 0; }
 
