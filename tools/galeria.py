@@ -6,6 +6,15 @@
 Every folder in Galeria/ is an album; a leading date ("2026-08 Gruzja") sets the order and is not shown. Each photo
 gets two uncropped WebP copies without metadata (so without GPS position): long edge 900 and 2000 px. The copies are
 kept in .galeria-web/ and, when .env holds the R2_* keys, uploaded to the R2 bucket. Originals stay on this computer.
+
+An optional opis.json in the album folder turns the album into a story with a map: "wstep", "okladka" (cover photo), "strefa" (local time, e.g.
+"+04:00"), "mapa" (a file in app/maps/), "start" and "przystanki" (stops: "nazwa", "od" = first day, "tekst", "motyw",
+"punkt" = [lat, lon], optional "przez" = points on the way "etykieta" = label offset,
+"drobna" = no label on a phone, "ciekawostki" = facts: "haslo", "tekst", "po" = photo it comes after,
+"scena": "najazd" (raid) or "barszcz" (hogweed) = with that animation, "mapa" = zoom in on a regional map from app/maps/,
+"zdjecia" = photos shown small beside the text;
+"dawniej" = historical photos from the sub-folder dawniej/: "plik" without the extension, "podpis", "kredyt", "po"), "podpisy" (file name without
+the extension -> caption). It is uploaded with the album list, never committed.
 """
 from __future__ import annotations
 
@@ -23,10 +32,11 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.gallery import INDEX, LocalStore, r2_from_env, read_index  # noqa: E402
+from app.gallery import INDEX, OLD, LocalStore, album_from, r2_from_env, read_index  # noqa: E402
 from app.offclock import web_name  # noqa: E402
 
 ORIGINALS = ROOT / "Galeria"
+STORY = "opis.json"
 SIZES = (("s", 900, 78), ("l", 2000, 80))
 SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 
@@ -55,10 +65,30 @@ def files_of(photo: dict) -> list[str]:
     return [f"{photo['key']}-{tag}.webp" for tag, _, _ in SIZES]
 
 
+def clock(im: Image.Image) -> dict:
+    """When the photo was taken and the time zone the camera was set to."""
+    exif = im.getexif()
+    details = exif.get_ifd(0x8769)
+    return {"taken": str(details.get(0x9003) or exif.get(0x0132) or ""), "offset": str(details.get(0x9011) or details.get(0x9010) or "")}
+
+
+def read_story(folder: Path, album: dict, old: dict | None) -> dict | None:
+    """The folder's opis.json, checked by building the album from it; a broken one leaves the published story alone."""
+    path = folder / STORY
+    if not path.is_file():
+        return None
+    try:
+        story = json.loads(path.read_text(encoding="utf-8-sig"))
+        album_from("test", {**album, "story": story})
+        return story
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError) as err:
+        print(f"!! {folder.name}/{STORY}: błąd w opisie, zostaje poprzedni ({type(err).__name__}: {err})")
+        return old
+
+
 def convert(original: Path, key: str, local: LocalStore) -> dict:
     with Image.open(original) as im:
-        exif = im.getexif()
-        taken = str(exif.get_ifd(0x8769).get(0x9003) or exif.get(0x0132) or "")
+        when = clock(im)
         im = ImageOps.exif_transpose(im).convert("RGB")
         size = im.size
         for tag, edge, quality in SIZES:
@@ -68,7 +98,7 @@ def convert(original: Path, key: str, local: LocalStore) -> dict:
             copy.save(buf, "WEBP", quality=quality, method=6)
             local.put(f"{key}-{tag}.webp", buf.getvalue(), "image/webp")
             size = copy.size
-    return {"key": key, "w": size[0], "h": size[1], "taken": taken}
+    return {"key": key, "w": size[0], "h": size[1], **when}
 
 
 def scan(originals: Path, local: LocalStore) -> dict:
@@ -80,26 +110,37 @@ def scan(originals: Path, local: LocalStore) -> dict:
             print(f"!! {folder.name}: taki sam adres jak inny album, pomijam (zmień nazwę folderu)")
             continue
         known, photos = old.get(slug, {}).get("photos", {}), {}
-        for f in sorted(p for p in folder.iterdir() if p.is_file()):
+        old_photos = folder / OLD
+        files = [*folder.iterdir(), *(old_photos.iterdir() if old_photos.is_dir() else ())]
+        for f in sorted(p for p in files if p.is_file()):
+            name = f.relative_to(folder).as_posix()  # "DSCF1.jpg" or "dawniej/omalo.jpg"
+            if f.name == STORY:
+                continue
             if f.suffix.lower() not in SUFFIXES:
                 print(f"!! {folder.name}/{f.name}: nieobsługiwany format, pomijam (zapisz jako JPG)")
                 continue
             stat = f.stat()
             version = hashlib.sha256(f"{f.name}|{stat.st_size}|{int(stat.st_mtime)}".encode()).hexdigest()[:10]
             key = f"{slug}/{web_name(f.name)}-{version}"
-            photo = known.get(f.name)
+            photo = known.get(name)
             if not (photo and photo["key"] == key and all((local.root / n).is_file() for n in files_of(photo))):
                 try:
                     photo = convert(f, key, local)
                 except OSError as err:
                     print(f"!! {folder.name}/{f.name}: nie da się otworzyć, pomijam ({err})")
                     # keep the version already shown, if any
-                    if f.name in known:
-                        photos[f.name] = known[f.name]
+                    if name in known:
+                        photos[name] = known[name]
                     continue
                 print(f"+  {folder.name}/{f.name}")
-            photos[f.name] = photo
+            if "offset" not in photo:  # made before the time zone was kept
+                with Image.open(f) as im:
+                    photo = {**photo, **clock(im)}
+            photos[name] = photo
         index[slug] = {"title": title_of(folder.name), "folder": folder.name, "photos": photos}
+        story = read_story(folder, index[slug], old.get(slug, {}).get("story"))
+        if story:
+            index[slug]["story"] = story
     return index
 
 

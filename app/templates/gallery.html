@@ -12,18 +12,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/offclock.css') }}">
   <link rel="stylesheet" href="{{ asset('css/gallery.css') }}">
-  {% if album %}<script src="{{ asset('js/gallery.js') }}" defer></script>{% endif %}
+  {% if album %}<script src="{{ asset('js/runner.js') }}" defer></script>
+  <script src="{{ asset('js/gallery.js') }}" defer></script>{% endif %}
 </head>
 <body class="g-{{ view }}">
   {% macro count(n) %}{{ n }} {{ "zdjęcie" if n == 1 else ("zdjęcia" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "zdjęć") }}{% endmacro %}
+  {% if not album %}
   <nav class="topbar wrap" aria-label="Nawigacja">
-    {% if album %}<a class="back" href="/galeria"><span aria-hidden="true">←</span> Albumy</a>
-    {% else %}<a class="back" href="/"><span aria-hidden="true">←</span> Strona główna</a>{% endif %}
+    <a class="back" href="/"><span aria-hidden="true">←</span> Strona główna</a>
     {% if view != "login" %}
     <form method="post" action="/galeria/wyloguj"><button class="logout">Wyloguj</button></form>
     {% endif %}
   </nav>
+  {% endif %}
 
+  {% if album %}{% include "partials/gallery_wall.html" %}{% else %}
   <main class="wrap">
     {% if view == "login" %}
     <form class="poster{% if wrong %} is-wrong{% endif %}" method="post" action="/galeria/login">
@@ -46,18 +49,6 @@
     <h1 class="g-title">Nie ma takiego albumu</h1>
     <p class="story"><a href="/galeria">Zobacz wszystkie albumy</a></p>
 
-    {% elif album %}
-    <h1 class="g-title">{{ album.title }}</h1>
-    <p class="g-count">{{ count(album.photos | length) }}</p>
-    <div class="wall">
-      {% for p in album.photos %}
-      <a href="{{ gallery.url(p, 'l') }}" data-photo style="--ar: {{ '%.3f' | format(p.w / p.h) }}">
-        <img src="{{ gallery.url(p, 's') }}" alt="{{ album.title }}, zdjęcie {{ loop.index }}" width="{{ p.w }}" height="{{ p.h }}"
-             {% if loop.index > 6 %}loading="lazy"{% endif %} decoding="async">
-      </a>
-      {% endfor %}
-    </div>
-
     {% else %}
     <h1 class="g-letters"><span class="sr-only">Galeria</span>
       <svg viewBox="30 0 925 280" aria-hidden="true" focusable="false">{% include "partials/gallery_letters.html" %}</svg></h1>
@@ -65,7 +56,7 @@
     <ul class="albums">
       {% for a in albums %}
       <li><a href="/galeria/{{ a.slug }}">
-        <img src="{{ gallery.url(a.photos[0], 's') }}" alt="" {% if loop.index > 6 %}loading="lazy"{% endif %} decoding="async">
+        <img src="{{ gallery.url(a.cover, 's') }}" alt="" {% if loop.index > 6 %}loading="lazy"{% endif %} decoding="async">
         <strong>{{ a.title }}</strong> <span>{{ count(a.photos | length) }}</span>
       </a></li>
       {% endfor %}
@@ -75,14 +66,16 @@
     {% endif %}
     {% endif %}
   </main>
+  {% endif %}
 
   {% if album %}
   <dialog class="zoom" id="zoom" aria-label="Zdjęcie">
+    <i class="blink" aria-hidden="true"></i><i class="blink" aria-hidden="true"></i>
     <button type="button" class="zoom-close" aria-label="Zamknij">×</button>
     <button type="button" class="zoom-nav zoom-prev" aria-label="Poprzednie zdjęcie">‹</button>
     <figure>
       <img id="zoom-img" alt="">
-      <figcaption><span class="zoom-count" id="zoom-count"></span></figcaption>
+      <figcaption><span id="zoom-cap"></span><span id="zoom-when"></span><span class="zoom-count" id="zoom-count"></span></figcaption>
     </figure>
     <button type="button" class="zoom-nav zoom-next" aria-label="Następne zdjęcie">›</button>
   </dialog>

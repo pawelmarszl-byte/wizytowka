@@ -1,0 +1,29 @@
+{# A closer look at one region ("mapa" of a fact in opis.json): the country zooms in until the relief map fills the frame, then the road
+   draws itself and the car drives along it. One SVG in the region's coordinates; without JS or motion it shows the end of the film. #}
+{% macro region(r) %}
+<svg class="region" viewBox="0 0 {{ r.width }} {{ r.height }}" role="img" aria-label="Mapa: {{ r.places | selectattr('kind', 'in', ('main', 'tower', 'village', 'pass', 'peak')) | map(attribute='name') | join(', ') }}">
+  <g class="camera" style="--far: {{ r.far.scale }}; transform-origin: {{ r.far.x }}px {{ r.far.y }}px">
+    <path class="geo-land" transform="{{ r.far.transform }}" d="{{ r.country }}"/>
+    <g class="relief">
+      <path class="h0" d="M0 0H{{ r.width }}V{{ r.height }}H0Z"/>
+      {% for d in r.layers %}<path class="h{{ loop.index }}" fill-rule="evenodd" d="{{ d }}"/>{% endfor %}
+      <path class="water" d="{{ r.rivers }}"/><path class="border" d="{{ r.border }}"/>
+    </g>
+    <path class="frame" d="M0 0H{{ r.width }}V{{ r.height }}H0Z"/>
+  </g>
+  <g class="after"><path class="track" d="{{ r.tracks }}"/></g>
+  <path class="drive" d="{{ r.road }}" pathLength="1"/>
+  <g class="after">
+    {% for p in r.places %}
+    <g class="spot is-{{ p.kind }}" transform="translate({{ p.x }} {{ p.y }})">
+      {% if p.kind == "peak" %}<path class="m-ink" d="M-20 14 0-20 20 14Z"/><path class="m-paper" d="M-8-6 0-20 8-6 3-9-1-3-4-8Z"/>
+      {% elif p.kind == "pass" %}<path class="m-ink" d="M-16 0 0-16 16 0 0 16Z"/><circle class="m-sun" r="5"/>
+      {% elif p.kind in ("main", "tower") %}<path class="m-ink" transform="scale({{ 1.5 if p.kind == 'main' else 1 }})" d="M-13 14-8-24H-13L0-46 13-24H8L13 14Z"/><path class="m-sun" transform="scale({{ 1.5 if p.kind == 'main' else 1 }})" d="M-3-18H3V-8H-3Z"/>
+      {% elif p.kind == "village" %}<circle class="geo-stop" r="8"/>{% endif %}
+      <text x="{{ p.dx }}" y="{{ p.dy }}" text-anchor="{{ p.anchor }}">{{ p.name }}</text>
+    </g>
+    {% endfor %}
+  </g>
+  <g class="rover" style="offset-path: path('{{ r.road }}')"><path class="m-red" d="M-30-6-29-20-14-23-5-36 20-37 28-24 32-20 33-6Z"/><path class="m-paper" d="M-8-24-1-32 7-32 7-24ZM11-32 18-32 23-24 11-24Z"/><circle class="geo-wheel" cx="-15" cy="-5" r="7"/><circle class="geo-wheel" cx="19" cy="-5" r="7"/></g>
+</svg>
+{% endmacro %}

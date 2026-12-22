@@ -1,0 +1,32 @@
+{# "barszcz": a hiker trips into giant hogweed and then meets the sun. A 14 s paper-puppet cartoon, played like the raid;
+   the timing is in gallery.css (.hiker). #}
+{% macro plant(x, h, s=1, late=0) %}
+<g transform="translate({{ x }} 606)"><g class="weed" style="--late: {{ late }}s">
+  <path class="m-lake" d="M-8 0-5 {{ -h }} 5 {{ -h }} 9 0Z"/>
+  <path class="m-lake" d="M0 {{ -h * 0.28 }}L-40 {{ -h * 0.42 }}-58 {{ -h * 0.38 }}-74 {{ -h * 0.47 }}-96 {{ -h * 0.36 }}-82 {{ -h * 0.32 }}-92 {{ -h * 0.24 }}-62 {{ -h * 0.27 }}-46 {{ -h * 0.19 }}-34 {{ -h * 0.28 }}ZM0 {{ -h * 0.46 }}L36 {{ -h * 0.6 }} 54 {{ -h * 0.55 }} 72 {{ -h * 0.64 }} 90 {{ -h * 0.53 }} 76 {{ -h * 0.49 }} 84 {{ -h * 0.41 }} 56 {{ -h * 0.44 }} 40 {{ -h * 0.37 }} 30 {{ -h * 0.45 }}Z"/>
+  <g transform="translate(0 {{ -h }}) scale({{ s }})"><path class="ribs" d="M0 6-78-34M0 6-46-54M0 6 0-62M0 6 46-54M0 6 78-34"/>
+    {% for cx, cy in [(-80, -36), (-46, -58), (0, -68), (46, -58), (80, -36), (-24, -40), (24, -40)] %}<ellipse class="umbel" cx="{{ cx }}" cy="{{ cy }}" rx="25" ry="13"/>{% endfor %}</g>
+</g></g>
+{% endmacro %}
+<svg class="raid-stage" viewBox="0 0 1600 640" aria-hidden="true" focusable="false">
+  <path class="beam" d="M980 200 1040 206 1020 606 880 606Z"/>
+  <g transform="translate(1010 160)"><g class="sun"><path class="m-sun rays" d="M0-104 14-72-14-72ZM74-74 60-42 40-62ZM104 0 72 14 72-14ZM74 74 42 60 62 40ZM0 104-14 72 14 72ZM-74 74-60 42-40 62ZM-104 0-72-14-72 14ZM-74-74-42-60-62-40Z"/><circle class="m-sun" r="62"/>
+    <path class="grin" d="M-34-20-12-12M34-20 12-12M-30 14Q0 44 30 14"/><circle class="m-ink" cx="-20" cy="-4" r="6"/><circle class="m-ink" cx="20" cy="-4" r="6"/></g></g>
+  <path class="m-ink" d="M-1200 760V214L200 206 430 214 560 204 640 210 622 280 640 340 612 420 634 500 604 610 620 760Z"/>
+  {{ plant(700, 300, 1.05, 0.1) }}{{ plant(840, 250, 0.9, 0.25) }}
+  <g class="hiker"><g transform="scale(1.5)"><g class="hiker-body">
+    <path class="skin leg-a" d="M-9-34 0-34-4 0-16 0Z"/><path class="skin leg-b" d="M0-34 9-34 16 0 4 0Z"/>
+    <path class="m-red" d="M-26-76-10-80-10-40-24-42Z"/><path class="m-lake" d="M-12-78 12-78 14-44-14-44Z"/><path class="m-ink" d="M-14-46 14-46 13-26 2-26 0-34-2-26-13-26Z"/>
+    <path class="skin" d="M8-74 16-74 32-50 26-44ZM-10-74-16-70-22-46-15-44Z"/><circle class="skin" cy="-90" r="12"/><path class="m-sun" d="M-20-94-10-98-8-108 8-108 10-98 22-94Z"/><circle class="m-ink" cx="5" cy="-89" r="2"/>
+    <g class="burn"><path d="M-9-28 0-28-4 0-16 0ZM2-28 9-28 16 0 4 0ZM8-74 16-74 32-50 26-44ZM-10-74-16-70-22-46-15-44Z"/><circle cy="-88" r="12"/>
+      {% for x, y in [(-6, -84), (6, -94), (20, -62), (-17, -56), (-9, -14), (9, -12)] %}<circle class="m-sun" cx="{{ x }}" cy="{{ y }}" r="4"/>{% endfor %}<path class="dead" d="M1-94 8-86M8-94 1-86"/></g>
+  </g></g></g>
+  {{ plant(766, 210, 1, 0) }}{{ plant(655, 170, 0.8, 0.2) }}
+  <g transform="translate(950 430)">{% for x, t in [(-26, 0), (2, 0.35), (28, 0.7)] %}<path class="steam" style="--late: {{ t }}s" d="M{{ x }} 0Q{{ x - 14 }}-16 {{ x }}-32T{{ x }}-64"/>{% endfor %}</g>
+  <g class="grave"><path class="m-ink" d="M1040 606 1044 500 1060 474 1096 462 1132 474 1148 500 1152 606Z"/><text x="1096" y="522" text-anchor="middle">SPF 50</text><text x="1096" y="552" text-anchor="middle">nie pomógł</text></g>
+  <g class="ghost"><path d="M-24 0C-28-62-14-78 0-78S28-62 24 0L12-10 0 2-12-10Z"/><path class="wing" d="M-22-46-54-62-50-42-60-34-24-24ZM22-46 54-62 50-42 60-34 24-24Z"/><circle class="m-ink" cx="-8" cy="-54" r="3.5"/><circle class="m-ink" cx="8" cy="-54" r="3.5"/><ellipse class="halo" cy="-92" rx="18" ry="6"/></g>
+  {% for x, y, t, word in [(490, 60, 2.1, "Ups!"), (770, 330, 3.4, "Chlup!"), (830, 400, 7.6, "Ssss!")] %}
+  <g transform="translate({{ x }} {{ y }})"><g class="bang" style="--late: {{ t - 6 }}s"><path class="m-sun" d="M-78 6-52-14-66-44-28-34-14-62 8-36 44-56 42-24 82-20 54 4 74 32 36 28 24 56-2 34-36 52-38 24Z"/><text text-anchor="middle" y="10">{{ word }}</text></g></g>
+  {% endfor %}
+  <path class="m-ink" d="M560 604 900 600 1200 606 2800 600V760H560Z"/>
+</svg>

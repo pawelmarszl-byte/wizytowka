@@ -86,14 +86,352 @@ main.wrap { padding-block: 24px 96px; }
 .albums strong { display: block; font: 400 2.9rem/.95 var(--f-brush); overflow-wrap: anywhere; }
 .albums span { font: 400 1.3rem/1.3 var(--f-brush); }
 
-/* one album: rows of equal height, nothing cropped (width and growth both follow the aspect ratio) */
-.wall { --row: 250px; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
-.wall::after { content: ""; flex: 1000 1 0; }
-.wall a { flex: var(--ar) 1 calc(var(--ar) * var(--row)); min-width: 0; background: var(--slate); cursor: zoom-in; align-self: flex-start; }
-.wall img { width: 100%; }
+/* ------------------------------------------------------------------ one album: a wall scrolled sideways, one scene (a stop,
+   a photo or a fact) per screen. Every chapter has its own ground colour; the black strip at the bottom is the ground the hills stand on. */
+.g-album { --red: #c43220; --dock: 112px; --h: calc(100svh - var(--dock)); --ground: var(--red); --on: var(--paper); overflow: hidden; }
+.defs { position: absolute; width: 0; height: 0; }
+.m-ink { fill: var(--ink); } .m-paper { fill: var(--paper); } .m-sun { fill: var(--sun); } .m-lake { fill: var(--lake); } .m-red { fill: var(--red); }
+
+.strip { height: var(--h); display: flex; overflow: auto hidden; overscroll-behavior: none; scrollbar-width: none; cursor: grab; background: var(--ink); }
+.strip::-webkit-scrollbar { display: none; }
+.strip:focus-visible { outline-offset: -6px; }
+.strip.is-dragging { cursor: grabbing; user-select: none; }
+.strip.is-dragging a { pointer-events: none; }
+
+.chapter {
+  position: relative; flex: none; display: flex; overflow: hidden; isolation: isolate; height: 100%;
+  margin-left: -16px; padding-left: 16px; background: var(--ground); color: var(--on);
+  /* torn left edge, lying on the previous sheet */
+  clip-path: polygon(10px 0, 3px 9%, 13px 17%, 5px 28%, 15px 39%, 4px 47%, 11px 58%, 1px 69%, 12px 78%, 5px 88%, 14px 100%, 100% 100%, 100% 0);
+}
+.chapter:first-child { margin-left: 0; padding-left: 0; clip-path: none; }
+.ground-0 { --ground: var(--sun); --on: var(--ink); }
+.ground-1 { --ground: var(--lake); }
+.ground-2 { --ground: var(--paper); --on: var(--ink); }
+.ground-3 { --ground: var(--red); }
+.ridge {
+  position: absolute; inset: auto -40vw 0; height: 84px; z-index: -1; background: var(--ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 104 70 88 150 96 260 62 350 78 430 70 540 104 660 92 760 58 850 50 960 82 1060 76 1130 98 1200 104V160H0ZM239 82 l0 -14 l-14 2 l9 -16 l-5 0 l11 -30 l11 30 l-5 0 l9 16 l-14 -2 l0 14ZM274 78 l0 -11 l-11 2 l7 -13 l-4 0 l9 -24 l9 24 l-4 0 l7 13 l-11 -2 l0 11ZM789 70 l0 -15 l-15 2 l9 -17 l-5 0 l12 -32 l12 32 l-5 0 l9 17 l-15 -2 l0 15ZM834 66 l0 -11 l-11 2 l7 -13 l-4 0 l9 -24 l9 24 l-4 0 l7 13 l-11 -2 l0 11ZM867 70 l0 -14 l-14 2 l9 -16 l-5 0 l11 -30 l11 30 l-5 0 l9 16 l-14 -2 l0 14Z'/%3E%3C/svg%3E") 0 100% / 1200px 100% repeat-x; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 104 70 88 150 96 260 62 350 78 430 70 540 104 660 92 760 58 850 50 960 82 1060 76 1130 98 1200 104V160H0ZM239 82 l0 -14 l-14 2 l9 -16 l-5 0 l11 -30 l11 30 l-5 0 l9 16 l-14 -2 l0 14ZM274 78 l0 -11 l-11 2 l7 -13 l-4 0 l9 -24 l9 24 l-4 0 l7 13 l-11 -2 l0 11ZM789 70 l0 -15 l-15 2 l9 -17 l-5 0 l12 -32 l12 32 l-5 0 l9 17 l-15 -2 l0 15ZM834 66 l0 -11 l-11 2 l7 -13 l-4 0 l9 -24 l9 24 l-4 0 l7 13 l-11 -2 l0 11ZM867 70 l0 -14 l-14 2 l9 -16 l-5 0 l11 -30 l11 30 l-5 0 l9 16 l-14 -2 l0 14Z'/%3E%3C/svg%3E") 0 100% / 1200px 100% repeat-x;
+}
+.ridge-far { height: 138px; z-index: -2; background: color-mix(in oklab, var(--ground), var(--ink) 28%); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 70 90 40 170 58 280 8 360 48 450 30 570 74 680 44 790 6 880 52 980 26 1090 66 1200 70V160H0Z'/%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 70 90 40 170 58 280 8 360 48 450 30 570 74 680 44 790 6 880 52 980 26 1090 66 1200 70V160H0Z'/%3E%3C/svg%3E"); mask-size: 1500px 100%; -webkit-mask-size: 1500px 100%; }
+
+/* every place has its own skyline and paper scenery at the edge of the screen (partials/gallery_scenery.html) */
+.place-wieza { --skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 110 60 96V52H54V40L70 30 86 40V52H80V94L150 84 230 60 300 78V30H293V16L312 4 331 16V30H324V82L380 90V62H374V50L388 41 402 50V62H396V92L520 104 640 40 668 6 690 44 704 40 724 0 752 50 830 96 900 90V44H893V31L910 20 927 31V44H920V88L960 84V60H954V49L968 40 982 49V60H976V84L1090 104 1200 110V160H0Z'/%3E%3C/svg%3E"); }
+.place-lodowiec { --skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 80 60 50 110 70 190 16 230 40 280 4 330 44 380 20 440 74 520 60 600 96 700 60 760 20 800 44 860 2 920 50 980 30 1060 78 1130 64 1200 80V160H0Z'/%3E%3C/svg%3E"); }
+.place-biesiada { --skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 100 100 74 220 66 340 84 460 104 600 92 720 66 860 58 1000 82 1110 104 1200 100V160H0Z'/%3E%3C/svg%3E"); }
+.place-baszta { --skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 120 90 104 180 96V52L174 50 192 24 210 50 204 52V86L250 74V34L243 32 264 2 285 32 278 34V66L330 64V40L324 38 341 14 358 38 352 40V74L400 86V56L395 54 410 34 425 54 420 56V96L540 116 680 90 800 44 880 70 940 56 1060 100 1200 120V160H0Z'/%3E%3C/svg%3E"); }
+.place-rzeka { --skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 20 80 50 170 100 230 124 330 90 420 40 480 8 540 36 640 96 700 122 800 80 900 24 960 50 1050 10 1130 44 1200 20V160H0Z'/%3E%3C/svg%3E"); }
+.place-kosciol { --skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 110 120 96 220 80V60L238 34 256 60V78L290 80V62L300 46 310 62V84L420 104 540 92 660 60 740 26 800 2 850 24 920 66 1020 92 1120 104 1200 110V160H0Z'/%3E%3C/svg%3E"); }
+.place-turnie { --skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 96 50 60 80 74 110 20 134 48 156 4 184 52 204 22 236 70 262 44 300 88 380 104 520 110 640 90 690 40 716 58 744 10 776 60 800 30 834 76 860 56 910 94 1040 106 1200 96V160H0Z'/%3E%3C/svg%3E"); }
+.place-runo { --skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 100 60 96V74H96V94L150 90V62H200V88L240 84V56L262 40V16L280 2 298 16V40L320 56V82L380 88V66H420V90L470 92V72L490 58 510 72V94L600 98V80H650V100L740 104V78H790V100L850 96V60H890V94L960 90V70L980 54 1000 70V90L1070 94V76H1120V98L1200 100V160H0Z'/%3E%3C/svg%3E"); }
+[class*="place-"] .ridge-far { height: 190px; mask-image: var(--skyline); -webkit-mask-image: var(--skyline); mask-size: 1300px 100%; -webkit-mask-size: 1300px 100%; }
+.chapter { --t1: color-mix(in oklab, var(--ground), var(--ink) 17%); --t2: color-mix(in oklab, var(--ground), var(--ink) 40%); --lit: var(--sun); --snow: color-mix(in oklab, var(--paper), var(--ground) 14%); }
+.ground-0 { --lit: var(--paper); } .ground-2 { --lit: var(--red); --snow: #fffaf0; }
+.t1 { fill: var(--t1); } .t2 { fill: var(--t2); } .lit { fill: var(--lit); } .snow { fill: var(--snow); }
+.crack { fill: none; stroke: var(--t1); stroke-width: 7; stroke-linecap: round; }
+.road-line { fill: none; stroke: var(--lit); stroke-width: 9; stroke-linecap: round; }
+.decor { position: absolute; z-index: -2; bottom: 0; left: 0; height: min(88%, 46vw); aspect-ratio: 1 / 2; pointer-events: none; }
+.decor.is-right { left: auto; right: 0; transform: scaleX(-1); }
+
+.scene { position: relative; flex: none; width: 100vw; height: 100%; margin: 0; padding: 24px clamp(24px, 6vw, 110px) 76px; display: flex; align-items: center; justify-content: center; gap: clamp(24px, 4vw, 72px); }
+.when { margin-block: 16px 12px; font: 400 1.5rem/1.2 var(--f-brush); }
+
+/* a stop: name, text, cut-out and the map with the car on its way */
+.is-opening, .is-stop { position: relative; }
+.words { flex: none; width: min(100%, 350px); font-size: 1.3rem; line-height: 1.45; }
+.is-stop .words { align-self: flex-start; padding-top: 24px; }
+.words h1 { font: 400 clamp(5rem, 3rem + 6vw, 9rem)/.82 var(--f-brush); letter-spacing: -.02em; }
+.words h2 { font: 400 clamp(3.6rem, 2.6rem + 3.2vw, 6rem)/.86 var(--f-brush); letter-spacing: -.015em; }
+.cue { margin-top: 24px; font: 400 1.6rem/1 var(--f-brush); color: var(--sun); }
+.cue span { display: inline-block; }
+.motif { position: absolute; z-index: -1; left: clamp(0px, 3vw, 70px); bottom: 18px; width: min(400px, (var(--h) - 400px) * 1.4286); min-width: 170px; }
+.is-opening .motif { position: static; width: 420px; align-self: flex-end; }
+
+/* a photo, alone on the screen; tall ones have the caption beside them */
+.is-photo { flex-direction: column; gap: 14px; }
+.sheet {
+  --photo: calc(var(--h) - 178px);
+  display: block; width: min(100%, var(--photo) * var(--ar) + 24px); padding: 12px; rotate: var(--tilt); cursor: zoom-in; background: var(--paper);
+  clip-path: polygon(0 3px, 22% 0, 55% 4px, 100% 1px, calc(100% - 3px) 40%, 100% 78%, calc(100% - 4px) 100%, 62% calc(100% - 4px), 30% 100%, 3px calc(100% - 3px), 0 60%, 4px 28%);
+  transition: rotate .3s cubic-bezier(.3, 1.6, .5, 1);
+}
+.ground-2 .sheet { background: var(--ink); }
+.sheet img { width: 100%; background: var(--slate); }
+.sheet:hover { rotate: 0deg; }
+.sheet:focus-visible { outline: 5px solid var(--lake); outline-offset: -5px; }
+.is-photo figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 18px; font-family: var(--f-brush); }
+.is-photo figcaption span { font-size: 1.7rem; line-height: 1.1; }
+.is-photo small { font-size: 1.15rem; line-height: 1.2; }
+@media (min-width: 761px) {
+  .is-tall { flex-direction: row; gap: clamp(28px, 4vw, 64px); }
+  .is-tall .sheet { --photo: calc(var(--h) - 132px); flex: none; }
+  .is-tall figcaption { flex-direction: column; justify-content: flex-start; gap: 14px; width: 300px; }
+  .is-tall figcaption span { font-size: 2.6rem; line-height: 1; text-wrap: balance; }
+}
+
+/* a photo from long ago: a print with photo corners on black card */
+.is-old .sheet { padding: 22px; background: var(--ink); --photo: calc(var(--h) - 204px); }
+.ground-2 .is-old .sheet { background: var(--red); }
+.is-old .sheet img { border: 7px solid var(--paper); }
+.is-old small { max-width: 60ch; text-align: center; }
+
+/* a fact: a torn black sheet with one big line */
+.fact {
+  width: min(100%, 860px); padding: clamp(28px, 5vw, 64px); rotate: -.8deg; background: var(--ink); color: var(--paper);
+  clip-path: polygon(0 10px, 18% 2px, 46% 9px, 78% 0, 100% 7px, calc(100% - 7px) 46%, 100% 98%, 70% calc(100% - 8px), 34% 100%, 6px calc(100% - 6px), 8px 52%);
+}
+.fact h3 { margin: 0; font: 400 clamp(2.9rem, 1.6rem + 5vw, 6.6rem)/.88 var(--f-brush); letter-spacing: -.015em; color: var(--sun); text-wrap: balance; }
+.fact p { margin-top: 26px; max-width: 46ch; font-size: clamp(1.15rem, 1rem + .55vw, 1.45rem); line-height: 1.5; }
+
+/* small photos that belong to the text */
+.fact.has-photos { width: min(100%, 940px); padding-block: clamp(24px, 3.4vw, 44px); }
+.has-photos h3 { font-size: clamp(2.6rem, 1.6rem + 3vw, 4.8rem); } .has-photos p { margin-top: 14px; max-width: 62ch; }
+.snaps { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 24px; }
+.snaps a { display: block; padding: 6px; background: var(--paper); rotate: -1deg; cursor: zoom-in; } .snaps a + a { rotate: 1.2deg; }
+.snaps img { display: block; width: auto; height: clamp(110px, var(--h) - 430px, 340px); }
+.snaps a:focus-visible { outline: 4px solid var(--sun); }
+
+/* the raid on Omalo, 14 s: fire on the tower, people run in, a scuffle below, the raiders run off */
+.is-raid { position: relative; flex-direction: column; justify-content: flex-start; padding-top: 30px; }
+.raid-words { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 50ch) auto; align-items: center; gap: 8px clamp(20px, 3vw, 48px); }
+.raid-words h3 { margin: 0; font: 400 clamp(3.4rem, 2rem + 4vw, 6.4rem)/.88 var(--f-brush); }
+.raid-words p { font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); line-height: 1.42; }
+.again { padding: .5em .8em .45em; border: 0; cursor: pointer; background: var(--sun); color: var(--ink); font: 400 1.3rem/1 var(--f-brush); clip-path: polygon(4px 4px, calc(100% - 3px) 0, 100% calc(100% - 5px), 0 100%); }
+.again:hover { background: var(--paper); }
+.raid { position: absolute; left: 0; right: 0; bottom: 0; height: min(100% - 230px, 62vw); overflow: hidden; pointer-events: none; }
+.raid-stage { position: absolute; left: 50%; bottom: 34px; height: calc(100% - 34px); width: auto; max-width: none; translate: -50% 0; overflow: visible; }
+.pane { fill: var(--sun); }
+.eyes { opacity: 0; fill: var(--ink); }
+.actor { transform: translate(calc(800px + var(--x)), 602px); }
+.folk .coat { fill: var(--paper); } .folk .hat { fill: var(--lake); }
+.tush .coat { fill: var(--sun); } .tush .hat { fill: var(--paper); } .tush .shield { fill: var(--lake); stroke: var(--paper); stroke-width: 4; }
+.raider .coat { fill: var(--lake); } .raider .hat { fill: var(--ink); } .raider .shield { fill: var(--ink); stroke: var(--sun); stroke-width: 4; }
+.skin { fill: #eab98c; } .leg-a, .leg-b { fill: var(--paper); } .blade { fill: var(--paper); }
+.raider .hop > * { transform: scaleX(-1); }
+.is-child .hop { scale: .68; }
+.arm { transform: translate(6px, -66px); }
+.raider .hop > .arm { transform: scaleX(-1) translate(6px, -66px); }
+.tush, .raider, .fire, .stone, .bang { opacity: 0; }
+.stone { fill: var(--paper); }
+.bang text { font: 400 40px var(--f-brush); fill: var(--ink); }
+.is-playing .hop { animation: hop .32s ease-in-out infinite alternate; }
+.is-playing .leg-a { animation: stride .32s ease-in-out infinite alternate; transform-origin: -4px -34px; }
+.is-playing .leg-b { animation: stride .32s ease-in-out infinite alternate-reverse; transform-origin: 4px -34px; }
+.is-playing .arm path { animation: slash .38s ease-in-out infinite alternate; }
+.is-playing .folk { animation: raid-folk 14s linear both; }
+.is-playing .tush { animation: raid-tush 14s linear both; }
+.is-playing .raider { animation: raid-raider 14s linear both; animation-delay: var(--late); }
+.is-playing .is-tripping .hop { animation: raid-trip 14s linear both; }
+.is-playing .eyes { animation: raid-eyes 14s linear both; }
+.is-playing .fire { animation: raid-fire 14s linear both; }
+.is-playing .fire path { animation: flicker .2s ease-in-out infinite alternate; }
+.is-playing .stone { animation: raid-stone .8s cubic-bezier(.5, 0, .9, .6) forwards; animation-delay: calc(6.3s + var(--late)); }
+.is-playing .bang { animation: raid-bang 1.2s ease-out both; animation-delay: calc(6s + var(--late)); }
+@keyframes hop { to { transform: translateY(-5px) rotate(2deg); } }
+@keyframes stride { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes slash { from { transform: rotate(-38deg); } to { transform: rotate(26deg); } }
+@keyframes flicker { to { transform: scale(1.08, .86); } }
+@keyframes raid-folk {
+  0%, 14% { transform: translate(calc(800px + var(--x)), 602px); opacity: 1; } 30% { transform: translate(800px, 602px); opacity: 1; }
+  31%, 88% { transform: translate(800px, 602px); opacity: 0; } 89% { transform: translate(800px, 602px); opacity: 1; }
+  100% { transform: translate(calc(800px + var(--x)), 602px); opacity: 1; }
+}
+@keyframes raid-tush {
+  0%, 35% { transform: translate(800px, 602px); opacity: 0; } 36% { transform: translate(800px, 602px); opacity: 1; }
+  42%, 72% { transform: translate(calc(800px + var(--x)), 602px); opacity: 1; } 80%, 86% { transform: translate(calc(880px + var(--x)), 602px); opacity: 1; }
+  96% { transform: translate(800px, 602px); opacity: 1; } 97%, 100% { transform: translate(800px, 602px); opacity: 0; }
+}
+@keyframes raid-raider {
+  0%, 16% { transform: translate(calc(2100px + var(--x)), 602px); opacity: 1; } 40%, 70% { transform: translate(calc(800px + var(--x)), 602px); opacity: 1; }
+  84%, 100% { transform: translate(calc(2300px + var(--x)), 602px); opacity: 1; }
+}
+@keyframes raid-trip { 0%, 54% { transform: none; } 58%, 66% { transform: translateY(-8px) rotate(88deg); } 70%, 100% { transform: none; } }
+@keyframes raid-eyes { 0%, 32% { opacity: 0; } 33%, 87% { opacity: 1; } 88%, 100% { opacity: 0; } }
+@keyframes raid-fire { 0%, 7% { opacity: 0; } 9%, 86% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes raid-stone { 0% { transform: translateY(var(--y)); opacity: 1; } 95% { opacity: 1; } 100% { transform: translateY(596px); opacity: 0; } }
+@keyframes raid-bang { 0% { transform: scale(.2) rotate(-14deg); opacity: 0; } 18% { transform: scale(1.12) rotate(4deg); opacity: 1; } 75% { transform: none; opacity: 1; } 100% { transform: scale(.9); opacity: 0; } }
+
+/* the hiker and the hogweed, 14 s: trips at 2, lands at 3.5, out in the sun at 6.5, down at 10 */
+.umbel { fill: #fff; stroke: var(--lake); stroke-width: 4; } .ribs { fill: none; stroke: var(--lake); stroke-width: 6; }
+.grin { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+.hiker { transform: translate(500px, 208px); } .hiker-body, .hiker .leg-a, .hiker .leg-b { transform-origin: 0 -50px; }
+.hiker :is(.leg-a, .leg-b) { fill: #eab98c; } .burn { fill: #e2341d; } .dead { stroke: var(--ink); stroke-width: 3; }
+.burn, .beam, .steam, .grave, .ghost { opacity: 0; }
+.beam { fill: var(--sun); } .steam { fill: none; stroke: var(--red); stroke-width: 6; stroke-linecap: round; }
+.grave { transform-origin: 1096px 606px; } .grave text { font: 400 25px var(--f-brush); fill: var(--paper); }
+.ghost { fill: #fff; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; } .ghost .halo { fill: none; stroke: var(--sun); stroke-width: 6; }
+.is-playing .hiker { animation: hiker-way 14s linear both; }
+.is-playing .hiker-body { animation: hiker-turn 14s linear both; }
+.is-playing .hiker :is(.leg-a, .leg-b) { animation-iteration-count: 30; }
+.is-playing .burn { animation: hiker-burn 14s linear both; }
+.is-playing .weed { animation: weed-shake .22s ease-in-out calc(3.4s + var(--late)) 8 alternate; }
+.is-playing .sun { animation: sun-gloat 14s ease-in-out both; } .is-playing .rays { animation: sun-spin 9s linear infinite; }
+.is-playing .beam { animation: sun-beam 14s linear both; }
+.is-playing .steam { animation: steam 1.1s ease-out calc(7.4s + var(--late)) 2 both; }
+.is-playing .grave { animation: grave-pop 14s linear both; }
+.is-playing .ghost { animation: ghost-up 14s linear both; }
+@keyframes hiker-way {
+  0% { transform: translate(480px, 208px); } 14% { transform: translate(612px, 208px); animation-timing-function: ease-out; } 17% { transform: translate(676px, 170px); animation-timing-function: ease-in; }
+  25%, 36% { transform: translate(742px, 602px); } 47%, 100% { transform: translate(950px, 602px); }
+}
+@keyframes hiker-turn { 0%, 14% { transform: none; } 17% { transform: rotate(50deg); } 25%, 31% { transform: rotate(200deg); } 36%, 67% { transform: rotate(360deg); } 71%, 100% { transform: translateY(40px) rotate(450deg); } }
+@keyframes hiker-burn { 0%, 49% { opacity: 0; } 61%, 100% { opacity: 1; } }
+@keyframes weed-shake { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes sun-gloat { 0%, 46% { transform: none; } 54%, 68% { transform: scale(1.4); } 78%, 100% { transform: none; } }
+@keyframes sun-spin { to { transform: rotate(360deg); } }
+@keyframes sun-beam { 0%, 46% { opacity: 0; } 54%, 67% { opacity: .5; } 74%, 100% { opacity: 0; } }
+@keyframes steam { 0% { transform: none; opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-60px); opacity: 0; } }
+@keyframes grave-pop { 0%, 77% { transform: scaleY(0); opacity: 1; } 80% { transform: scaleY(1.12); opacity: 1; } 82%, 100% { transform: none; opacity: 1; } }
+@keyframes ghost-up { 0%, 74% { transform: translate(950px, 590px); opacity: 0; } 78% { transform: translate(944px, 540px); opacity: 1; } 86% { transform: translate(962px, 420px); opacity: 1; } 93% { transform: translate(942px, 300px); opacity: 1; } 100% { transform: translate(955px, 190px); opacity: 0; } }
+
+/* the road: the car crosses the screen once per album */
+.road { position: absolute; left: 0; right: 0; bottom: var(--dock); height: 0; z-index: 2; pointer-events: none; }
+.road::before, .road i { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 4px; background: repeating-linear-gradient(90deg, #5a5045 0 18px, transparent 18px 32px); }
+.road i { background: var(--sun); transform: scaleX(0); transform-origin: 0 0; }
+#car { position: absolute; left: 0; bottom: 2px; width: 104px; will-change: transform; }
+#car svg, #car canvas { display: block; width: 100%; height: auto; overflow: visible; }
+.has-3d #car { width: 168px; bottom: -8px; }
+#car canvas { filter: drop-shadow(1px 0 0 var(--paper)) drop-shadow(-1px 0 0 var(--paper)) drop-shadow(0 -1px 0 var(--paper)); }
+
+/* the 3D car, cut out of paper like everything else */
+.stage { position: relative; display: grid; justify-items: center; flex: none; }
+#model { display: block; width: min(50vw, 720px, (var(--h) - 200px) * 1.3); aspect-ratio: 2; margin-top: -9%; cursor: grab; touch-action: none; }
+#model[hidden] { display: none; }
+#model.is-held { cursor: grabbing; }
+#model { filter: drop-shadow(2px 0 0 var(--paper)) drop-shadow(-2px 0 0 var(--paper)) drop-shadow(0 2px 0 var(--paper)) drop-shadow(0 -2px 0 var(--paper)); }
+.has-3d .stage .geo-big { width: min(44vw, 640px, (var(--h) - 260px) * 1.25); }
+.wheel circle { fill: var(--ink); stroke: var(--paper); stroke-width: 5; }
+.wheel path { stroke: var(--paper); stroke-width: 4; }
+
+.geo { overflow: visible; flex: none; }
+.geo-big { width: min(56vw, 900px, (var(--h) - 160px) * 1.9); height: auto; }
+.geo-land { fill: var(--ink); }
+.geo-leg, .geo-done { fill: none; stroke: var(--paper); stroke-width: 3; stroke-dasharray: 3 9; stroke-linecap: round; opacity: .6; }
+.geo-done { stroke: var(--sun); stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 1; stroke-linecap: butt; }
+.geo-stop { fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
+.geo-stop.is-start, .geo a.is-here .geo-stop { fill: var(--sun); }
+.geo a.is-here text { fill: var(--sun); font-size: 36px; }
+.geo text { font: 400 27px var(--f-brush); fill: var(--paper); paint-order: stroke; stroke: var(--ink); stroke-width: 5px; stroke-linejoin: round; }
+.geo a:hover text, .geo a:focus-visible text { fill: var(--sun); }
+.geo a:hover .geo-stop { fill: var(--sun); }
+.geo-wheel { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
+.geo-big .geo-car path:first-child { stroke: var(--paper); stroke-width: 2.5; }
+
+/* zooming in on a region: camera 2.4 s, the road 4.5 s, then the villages */
+.is-region .words { width: min(100%, 300px); }
+.is-region h3 { margin: 0 0 16px; font: 400 clamp(3rem, 2rem + 3vw, 5.4rem)/.88 var(--f-brush); }
+.is-region small { display: block; margin-top: 18px; font-size: .85rem; } .is-region small a { color: inherit; }
+.region { flex: none; width: min(66vw, 1150px, (var(--h) - 110px) * 1.274); height: auto; clip-path: polygon(0 1%, 24% 0, 55% 1.2%, 100% 0, 99.2% 38%, 100% 70%, 99% 100%, 61% 99%, 30% 100%, 1% 99%, 0 62%, .9% 30%); }
+.h0 { fill: #15383d; } .h1 { fill: #1c5a62; } .h2 { fill: #3c8079; } .h3 { fill: #d79a2c; } .h4 { fill: #f3cc78; } .h5 { fill: #fffaf0; }
+.water, .border, .track, .drive, .frame { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.water { stroke: #8fd0d0; stroke-width: 5; } .border { stroke: var(--ink); stroke-width: 4; stroke-dasharray: 16 10 2 10; } .frame { stroke: var(--ink); stroke-width: 22; }
+.track { stroke: var(--paper); stroke-width: 4; stroke-dasharray: 3 9; }
+.drive { stroke: var(--red); stroke-width: 9; stroke-dasharray: 1; paint-order: stroke; }
+.region text { font: 400 30px var(--f-brush); fill: var(--paper); paint-order: stroke; stroke: var(--ink); stroke-width: 7px; stroke-linejoin: round; }
+.region .is-main text { font-size: 50px; fill: var(--sun); } .region .is-land text { font-size: 40px; letter-spacing: .12em; opacity: .85; }
+.rover { offset-distance: 90%; offset-rotate: 0deg; } .rover path:first-child { stroke: var(--paper); stroke-width: 2.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .camera { transition: scale 2.4s cubic-bezier(.7, 0, .45, 1) .5s; }
+  .relief, .frame { transition: opacity 1.1s 1.5s; }
+  .drive { transition: stroke-dashoffset 4.5s ease-in-out 3s; } .rover { transition: offset-distance 4.5s ease-in-out 3s, opacity .4s 2.7s; }
+  .region .after { transition: opacity .7s 2.7s; }
+}
+.is-far .camera { scale: var(--far); }
+.is-far :is(.relief, .frame, .after, .rover) { opacity: 0; }
+.is-far .drive { stroke-dashoffset: 1; } .is-far .rover { offset-distance: 0%; }
+.is-far * { transition: none !important; }
+
+/* the ground: map, stops, way out */
+.dock { height: var(--dock); padding: 6px clamp(16px, 2.5vw, 36px) 14px; display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); background: var(--ink); font-family: var(--f-brush); }
+.dock .geo { height: 88px; width: 168px; }
+.dock .geo-land { fill: #3a332b; }
+.dock .geo-done { stroke-width: 14; } .dock .geo-leg { display: none; }
+.dock .geo-car g { scale: 2.6; }
+.dock ol { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px clamp(10px, 1.1vw, 26px); margin: 0; padding: 0; list-style: none; }
+.dock li { font-size: clamp(1.15rem, .75rem + .6vw, 1.3rem); line-height: 1.25; }
+.dock li a { text-decoration: none; color: var(--mist); }
+.dock li a:hover { color: var(--paper); }
+.dock li.is-here a { color: var(--sun); }
+.dock small { display: none; }
+.dock-out { display: flex; align-items: center; gap: 18px; }
+.dock-out form { margin: 0; }
+.dock-out .back { white-space: nowrap; }
+
+/* the viewer opens like the eye on the login poster */
+.zoom { background: var(--ink); overflow: hidden; }
+.zoom figcaption { font: 400 1.25rem/1.3 var(--f-brush); flex-wrap: wrap; gap: 2px 18px; color: var(--paper); }
+#zoom-when, .zoom-count { color: var(--mist); }
+.zoom button { z-index: 3; }
+.blink { display: none; position: absolute; z-index: 2; left: -20%; right: -20%; height: 75%; background: var(--red); pointer-events: none; }
+.blink:nth-of-type(1) { top: 0; border-radius: 0 0 50% 50% / 0 0 34% 34%; border-bottom: 12px solid var(--ink); }
+.blink:nth-of-type(2) { bottom: 0; border-radius: 50% 50% 0 0 / 34% 34% 0 0; border-top: 12px solid var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .zoom.is-blinking .blink { display: block; animation: lid-up .62s cubic-bezier(.7, 0, .3, 1) both; }
+  .zoom.is-blinking .blink:nth-of-type(2) { animation-name: lid-down; }
+  .cue span { animation: nudge 1.4s ease-in-out infinite; }
+}
+@keyframes lid-up { 0%, 18% { transform: none; } 100% { transform: translateY(-105%); } }
+@keyframes lid-down { 0%, 18% { transform: none; } 100% { transform: translateY(105%); } }
+@keyframes nudge { 50% { transform: translateX(10px); } }
 
 @media (max-width: 760px) {
-  .wall { --row: 130px; gap: 5px; }
+  .g-album { --dock: 92px; }
+  .scene { padding: 20px 20px 70px; }
+  .is-opening, .is-stop { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 26px; }
+  .is-opening { justify-content: center; }
+  .geo-big { width: 100%; }
+  .geo-big text, .geo-big a.is-here text { font-size: 52px; stroke-width: 9px; }
+  .geo-big a.is-minor:not(.is-here) text, .is-stop .geo-big a:not(.is-here) text { display: none; }
+  .geo-big .geo-car g { scale: 1.8; }
+  .words { width: 100%; font-size: 1.2rem; }
+  .motif { left: 20px; bottom: 14px; width: min(74vw, (var(--h) - 480px) * 1.4286); }
+  .sheet { --photo: calc(var(--h) - 200px); padding: 8px; }
+  .is-photo figcaption { flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+  .snaps { gap: 10px; } .snaps a { padding: 4px; } .snaps img { height: min(112px, 28vw); }
+  .decor { height: 40%; } .is-tall .decor { height: 22%; }
+  .is-stop .geo-big a.is-here text { display: none; }
+  .is-region { flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px; } .is-region .words { width: 100%; font-size: 1.1rem; } .region { width: 100%; }
+  .region text, .region .is-land text { font-size: 46px; stroke-width: 9px; } .region .is-main text { font-size: 76px; } .region :is(.is-village, .is-peak) text { display: none; } [class*="place-"] .ridge-far { height: 150px; mask-size: 900px 100%; -webkit-mask-size: 900px 100%; }
+  #car { width: 78px; } .has-3d #car { width: 124px; bottom: -6px; }
+  .stage, .has-3d .stage .geo-big { width: 100%; }
+  #model { width: min(100%, (var(--h) - 420px) * 1.6); }
+  .raid-words { grid-template-columns: 1fr auto; } .raid-words p { grid-column: 1 / -1; order: 3; }
+  .raid { height: min(100% - 330px, 380px); }
+  .dock .geo { height: 66px; width: 126px; }
+  .dock small { display: block; font-size: 1rem; color: var(--mist); }
+  .js .dock li:not(.is-here) { display: none; }
+  .dock .logout { display: none; }
+}
+/* a phone on its side */
+@media (max-height: 520px) {
+  .g-album { --dock: 52px; }
+  .dock .geo { height: 40px; width: 76px; }
+  .js .dock li:not(.is-here) { display: none; }
+  .raid-words h3 { font-size: 2.6rem; } .raid-words p { font-size: .95rem; line-height: 1.3; }
+  .raid { height: calc(100% - 110px); } .raid-stage { bottom: 14px; }
+  .is-raid { padding-top: 10px; }
+  .scene { padding-block: 10px 34px; }
+  .ridge { height: 38px; } .ridge-far { height: 64px; }
+  .motif { display: none; } [class*="place-"] .ridge-far { height: 80px; }
+  .words { font-size: 1rem; line-height: 1.3; }
+  .words h1, .words h2 { font-size: 3rem; }
+  .sheet, .is-tall .sheet { --photo: calc(var(--h) - 70px); }
+  .is-photo { flex-direction: row; }
+  .is-photo figcaption { flex-direction: column; width: 150px; } .is-photo figcaption span { font-size: 1.4rem; }
+  .has-photos { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; } .snaps { grid-area: 1 / 2 / 3; margin: 0; flex-wrap: nowrap; }
+  .is-region h3 { font-size: 2.4rem; margin-bottom: 8px; } .is-region small { margin-top: 8px; } .region { width: calc((var(--h) - 56px) * 1.274); }
+  .fact { padding: 18px 28px; } .fact h3 { font-size: 2.4rem; } .fact p { margin-top: 10px; font-size: 1rem; line-height: 1.35; max-width: 70ch; }
+  #car { width: 56px; } .has-3d #car { width: 88px; bottom: -4px; }
+  .stage .geo-big { display: none; } #model { width: min(46vw, (var(--h) - 60px) * 2); margin-top: 0; }
+}
+/* fingers: the browser's own swipe, stopping at every scene */
+@media (hover: none) and (pointer: coarse) {
+  .strip { scroll-snap-type: x mandatory; }
+  .scene { scroll-snap-align: center; scroll-snap-stop: always; }
+}
+
+@media (max-width: 760px) {
   /* on a phone the poster is the whole screen */
   .g-login { background: var(--ink); }
   .g-login .topbar { position: static; background: var(--red); padding-block: 12px 0; }

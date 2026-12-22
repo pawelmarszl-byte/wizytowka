@@ -1,3 +1,4 @@
+import json
 import os
 import tempfile
 import unittest
@@ -11,7 +12,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from app import main  # noqa: E402
-from app.gallery import Gallery, LocalStore, R2Store, presign, read_index  # noqa: E402
+from app.gallery import album_from, Gallery, LocalStore, R2Store, albums_from, local_time, polish_dates, presign, read_index  # noqa: E402
 from tools import galeria  # noqa: E402
 
 
@@ -79,6 +80,64 @@ class GalleryTest(unittest.TestCase):
         self.assertEqual(self.c.get("/galeria").status_code, 401)
         self.assertEqual(self.login().status_code, 401)
         self.assertEqual(self.login("żółw").status_code, 303)
+
+    STORY = {"wstep": "Dwa tygodnie.", "strefa": "+04:00", "mapa": "gruzja", "start": {"nazwa": "Kutaisi", "punkt": [42.27, 42.7]},
+             "przystanki": [{"nazwa": "Mestia", "od": "2026-08-23", "tekst": "Wieża.", "motyw": "wieza", "punkt": [43.04, 42.73],
+                             "dawniej": [{"plik": "wieze", "po": "Łódź 1", "podpis": "Kiedyś", "kredyt": "1890, fot. Sella"}]},
+                            {"nazwa": "Kazbek", "od": "2026-09-03", "tekst": "Chmury.", "punkt": [42.7, 44.52],
+                             "ciekawostki": [{"po": "b", "haslo": "5054 m", "tekst": "Wulkan.", "scena": "najazd"}, {"haslo": "Na start", "tekst": "x", "mapa": "tuszetia"}]}],
+             "okladka": "b", "podpisy": {"b": "Szczyt <w chmurach>"}}
+
+    def test_story_with_a_map(self):
+        folder = self.originals / "2026-08 Gruzja"
+        for name, taken in (("Łódź 1.JPG", "2026:08:23 23:30:00"), ("b.jpg", "2026:09:03 12:00:00")):
+            exif = Image.Exif()
+            exif.get_ifd(0x8769).update({0x9003: taken, 0x9010: "+02:00"})
+            Image.new("RGB", (1201, 800), "teal").save(folder / name, "JPEG", exif=exif)
+        (folder / "dawniej").mkdir()
+        Image.new("L", (900, 700)).save(folder / "dawniej" / "wieze.jpg", "JPEG")
+        (folder / "opis.json").write_text(json.dumps(self.STORY), encoding="utf-8")
+        self.sync()
+        album = albums_from(read_index(self.remote))[0]
+        self.assertEqual([(c.title, c.dates, len(c.photos)) for c in album.chapters],
+                         [("Mestia", "24 sierpnia", 1), ("Kazbek", "3 września", 1)])  # 23:30 at home is the 24th there
+        self.assertEqual(album.chapters[1].photos[0].when, "3 września, 14:00")
+        self.assertEqual([getattr(s, "title", "photo") for s in album.chapters[1].scenes], ["Na start", "photo", "5054 m"])
+        old = album.chapters[0].scenes[1]
+        self.assertEqual((old.when, len(album.photos)), ("1890, fot. Sella", 2))  # shown, but not one of the trip's photos
+        self.assertEqual(album.cover, album.chapters[1].photos[0])
+        beside = json.loads(json.dumps(self.STORY))
+        beside["przystanki"][1]["ciekawostki"][1] = {"haslo": "Na start", "tekst": "x", "zdjecia": ["b"]}
+        moved = album_from("x", {**read_index(self.remote)["2026-08-gruzja"], "story": beside})
+        self.assertEqual([len(getattr(s, "photos", "photo")) for s in moved.chapters[1].scenes], [0, 1])  # beside the text, no own screen
+        self.assertEqual(len(moved.photos), 2)
+        beside["przystanki"][1]["ciekawostki"][0]["scena"] = "barszcz"
+        (folder / "opis.json").write_text(json.dumps(beside), encoding="utf-8")
+        self.sync()
+        with mock.patch.object(main, "gallery", Gallery(self.local)):
+            self.login()
+            page = self.c.get("/galeria/2026-08-gruzja").text
+            self.assertTrue('class="snaps"' in page and 'class="hiker"' in page and "raid-stage" in page)
+            self.assertEqual(self.c.get(self.local.url(f"{moved.cover.key}-s.webp")).status_code, 200)
+        (folder / "opis.json").write_text(json.dumps(self.STORY), encoding="utf-8")
+        self.sync()
+        self.login()
+        self.assertEqual(self.c.get(self.local.url(f"{old.key}-l.webp")).status_code, 200)
+        page = self.c.get("/galeria/2026-08-gruzja").text
+        self.assertEqual((page.count("data-zoom"), page.count("Przełęcz Abano 2826 m</text>")), (1, 1))
+        self.assertEqual(page.count('class="geo-done"'), 8)  # two legs, on the opening, two stops and the small map
+        self.assertIn("raid-stage", page)
+        self.assertIn("Szczyt &lt;w chmurach&gt;", page)
+        self.assertNotIn("Szczyt <w", page)
+        (folder / "opis.json").write_text('{"przystanki": [{}]}', encoding="utf-8")  # a typo keeps the published story
+        self.sync()
+        self.assertEqual(albums_from(read_index(self.remote))[0].intro, "Dwa tygodnie.")
+
+    def test_dates(self):
+        at = lambda text: local_time({"taken": text}, "")  # noqa: E731
+        self.assertEqual(polish_dates([at("2026:08:25 10:00:00"), None, at("2026:08:27 10:00:00")]), "25–27 sierpnia")
+        self.assertEqual(polish_dates([at("2026:08:23 10:00:00"), at("2026:09:04 10:00:00")]), "23 sierpnia – 4 września")
+        self.assertEqual(polish_dates([at("")]), "")
 
     def test_storage_down(self):
         self.login()

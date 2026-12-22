@@ -1,0 +1,66 @@
+{# Paper cut-outs for the chapters of an album, named in opis.json ("motyw"). Box: 0 0 600 420, standing on the bottom. #}
+{% macro motif(name) %}
+<svg class="motif" viewBox="0 0 600 420" aria-hidden="true" focusable="false"><g filter="url(#rough)">
+{% if name == "wieza" %}
+  <path class="m-ink" d="M210 430 226 150 206 146 204 92 230 88 300 40 372 90 396 94 394 148 374 150 392 430Z"/>
+  <path class="m-paper" d="M226 108 244 106 244 134 228 134ZM268 104 288 104 288 132 268 134ZM312 104 332 104 332 134 312 132ZM354 106 374 108 372 134 354 134ZM290 206 312 204 314 252 288 254Z"/>
+  <path class="m-ink" d="M40 430 48 300 124 256 200 304 204 430ZM400 430 404 330 470 290 548 334 552 430Z"/>
+  <path class="m-sun" d="M96 330 128 328 130 364 96 366ZM458 352 486 350 488 384 458 386Z"/>
+{% elif name == "lodowiec" %}
+  <path class="m-ink" d="M-10 440 60 270 110 236 176 110 214 150 262 40 316 116 352 76 420 220 470 246 610 440Z"/>
+  <path class="m-paper" d="M262 40 316 116 352 76 396 170 356 214 400 268 380 316 430 372 440 440 130 440 160 376 218 330 206 280 250 226 222 176 214 150Z"/>
+  <path class="m-lake" d="M252 176 344 190 340 204 250 190ZM240 262 372 276 370 290 236 276ZM226 340 390 330 398 344 220 356ZM176 396 420 390 424 404 170 412ZM296 214 308 214 300 256 290 256ZM330 296 342 296 350 326 336 326Z"/>
+{% elif name == "auto" %}
+  <path class="m-ink" d="M0 430 0 372 600 350 600 430Z"/>
+  <path class="m-red" d="M70 330 74 262 150 246 196 176 400 170 446 240 530 256 540 330Z"/>
+  <path class="m-paper" d="M176 244 214 196 288 194 288 242ZM306 194 388 190 420 238 306 242Z"/>
+  <path class="m-ink" d="M190 164 404 156 404 170 190 176Z"/>
+  <circle class="m-ink" cx="168" cy="334" r="50"/><circle class="m-ink" cx="440" cy="328" r="50"/>
+  <circle class="m-paper" cx="168" cy="334" r="20"/><circle class="m-paper" cx="440" cy="328" r="20"/>
+{% elif name == "baszta" %}
+  <path class="m-ink" d="M190 430 224 110 190 104 300 30 412 100 380 108 416 430ZM430 430 446 250 424 246 496 196 566 244 546 250 564 430ZM30 430 44 300 24 296 90 250 156 296 138 300 152 430Z"/>
+  <path class="m-sun" d="M286 150 316 148 318 196 284 198ZM252 262 274 260 274 300 250 302ZM328 330 350 328 352 368 328 370ZM486 288 506 286 508 318 486 320ZM80 336 100 334 102 364 80 366Z"/>
+{% elif name == "rzeka" %}
+  <path class="m-ink" d="M-10 440 40 220 120 90 176 130 250 310 290 440ZM610 440 560 250 480 60 410 140 350 300 320 440Z"/>
+  <path class="m-lake" d="M296 170 318 170 300 250 344 300 270 350 380 440 210 440 230 350 304 304 270 250Z"/>
+  <path class="m-paper" d="M296 270 318 296 306 300 286 272ZM262 356 312 412 292 414 250 360Z"/>
+{% elif name == "kosciol" %}
+  <path class="m-ink" d="M-10 440 60 250 160 170 230 200 370 20 460 150 520 210 610 440Z"/>
+  <path class="m-paper" d="M370 20 460 150 420 146 400 120 376 160 346 118 306 150 288 124Z"/>
+  <path class="m-sun" d="M20 440 170 346 430 340 590 440Z"/>
+  <path class="m-paper" d="M206 350 208 282 232 278 232 238 266 188 300 238 300 276 326 280 328 350ZM346 348 348 274 372 234 398 274 400 348Z"/>
+  <path class="m-ink" d="M260 244 274 244 274 274 260 274ZM258 312 278 310 280 350 256 350ZM367 284 380 284 380 312 367 312Z"/>
+{% elif name == "turnie" %}
+  <path class="m-ink" d="M0 430 40 260 90 280 130 120 160 170 196 50 236 140 262 70 306 190 340 100 384 210 420 170 470 280 520 240 600 430Z"/>
+  <path class="m-paper" d="M196 50 236 140 214 180 200 130 180 190 172 134ZM340 100 370 176 350 200 338 160 322 196 316 160Z"/>
+  <path class="m-sun" d="M0 430 130 340 300 376 450 330 600 430Z"/>
+{% elif name == "runo" %}
+  <path class="m-ink" d="M150 440 176 318H424L450 440ZM130 296H470V322H130Z"/><path class="m-sun" d="M206 178 236 150 330 154 368 118 372 88 384 104 412 108 436 146 426 160 398 152 392 186 372 214 376 296H354L350 232 254 230 246 296H224L222 226 198 262 188 258Z"/>
+  <path class="m-ink" d="M236 178 256 166 276 178 296 166 316 178 336 166 352 176 340 192 316 188 296 198 276 188 256 198 238 192Z"/>
+  <path class="m-paper" d="M70 440C76 330 100 280 140 262 116 310 104 360 98 440ZM530 440C524 330 500 280 460 262 484 310 496 360 502 440ZM10 440C20 380 36 350 62 336 48 370 40 400 36 440ZM590 440C580 380 564 350 538 336 552 370 560 400 564 440Z"/>
+{% else %}
+  {% for x, y, z in [(90, 420, 1.9), (200, 430, 2.6), (310, 424, 2), (410, 432, 2.9), (520, 426, 2.1)] %}
+  <path class="m-ink" transform="translate({{ x }} {{ y }}) scale({{ z }})" d="M-8 18-7-8-34-4-14-38-26-38-8-72-16-74 2-122 16-72 8-72 28-36 14-38 34-6 8-8 9 18Z"/>
+  {% endfor %}
+{% endif %}
+</g></svg>
+{% endmacro %}
+
+{# The map: `big` has labels and links, the small one in the bottom strip only the route. gallery.js drives the car. #}
+{% macro route(map, big, here=-1) %}
+<svg class="geo{{ ' geo-big' if big else '' }}" viewBox="0 0 {{ map.width }} {{ map.height }}" {% if big %}role="group" aria-label="Mapa trasy"{% else %}aria-hidden="true" focusable="false"{% endif %}>
+  <path class="geo-land" d="{{ map.path }}"/>
+  {% for d in map.legs %}<path class="geo-leg" d="{{ d }}"/>{% endfor %}
+  {% for d in map.legs %}<path class="geo-done" d="{{ d }}" pathLength="1"/>{% endfor %}
+  {% for s in map.stops %}
+  {% if big %}<a href="#etap-{{ loop.index0 }}" class="{{ 'is-minor' if s.minor }}{{ ' is-here' if loop.index0 == here }}">{% endif %}
+    <circle class="geo-stop{{ '' if loop.index0 else ' is-start' }}" cx="{{ s.x }}" cy="{{ s.y }}" r="{{ 9 if big else 20 }}"/>
+    {% if big and not (s.back and loop.index0 != here) and not (loop.first and here > 0 and map.stops[here].back) %}<text x="{{ s.x + s.dx + ({'end': -22, 'start': 22}.get(s.anchor, 0) if loop.index0 == here else 0) }}" y="{{ s.y + s.dy - (24 if loop.index0 == here and s.dy < 0 else 0) }}" text-anchor="{{ s.anchor }}">{{ s.name }}</text>{% endif %}
+  {% if big %}</a>{% endif %}
+  {% endfor %}
+  <g class="geo-car" transform="translate({{ map.stops[0].x }} {{ map.stops[0].y }})"><g>
+    <path class="m-red" d="M-30-6-29-20-14-23-5-36 20-37 28-24 32-20 33-6Z"/><path class="m-paper" d="M-8-24-1-32 7-32 7-24ZM11-32 18-32 23-24 11-24Z"/>
+    <circle class="geo-wheel" cx="-15" cy="-5" r="7"/><circle class="geo-wheel" cx="19" cy="-5" r="7"/>
+  </g></g>
+</svg>
+{% endmacro %}

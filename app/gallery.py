@@ -14,16 +14,19 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 LOCAL_DIR = Path(__file__).resolve().parent.parent / ".galeria-web"
+MAPS_DIR = Path(__file__).resolve().parent / "maps"
 INDEX = "index.json"
+OLD = "dawniej/"  # sub-folder of an album with historical photos
 COOKIE = "galeria"
 INDEX_TTL = 60          # seconds the album list is kept in memory
 LINK_WINDOW = 6 * 3600  # links stay identical for this long, so the browser can cache the photos
@@ -139,6 +142,44 @@ class Photo:
     key: str  # "<album>/<name>-<version>", without the "-s.webp" / "-l.webp" ending
     w: int
     h: int
+    caption: str = ""
+    taken: datetime | None = None
+    credit: str = ""  # historical photos: year, author and licence, shown instead of the time
+
+    @property
+    def when(self) -> str:
+        if self.credit:
+            return self.credit
+        return f"{polish_dates([self.taken])}, {self.taken:%H:%M}" if self.taken else ""
+
+
+@dataclass(frozen=True)
+class Fact:
+    title: str
+    text: str
+    scene: str = ""  # an animated scene to go with it: "najazd" or "barszcz"
+    map: dict | None = None  # a closer look at a region, see region_of()
+    photos: tuple[Photo, ...] = ()  # small photos next to the text, instead of a screen of their own
+
+
+@dataclass(frozen=True)
+class Chapter:
+    title: str
+    text: str
+    motif: str
+    photos: tuple[Photo, ...]
+    dates: str = ""
+    scenes: tuple[Photo | Fact, ...] = ()  # what the wall shows one at a time: the photos with facts in between
+
+
+def scenes_of(photos: list[tuple[str, Photo]], extras: list[tuple[str, Photo | Fact]]) -> tuple[Photo | Fact, ...]:
+    """Each extra (fact, historical photo) follows the photo it names in "po"; without one, it comes at the start."""
+    names = {name for name, _ in photos}
+    out: list[Photo | Fact] = [x for after, x in extras if after not in names]
+    for name, photo in photos:
+        out.append(photo)
+        out += [x for after, x in extras if after == name]
+    return tuple(out)
 
 
 @dataclass(frozen=True)
@@ -146,22 +187,144 @@ class Album:
     slug: str
     title: str
     photos: tuple[Photo, ...]
+    chapters: tuple[Chapter, ...] = ()
+    intro: str = ""
+    dates: str = ""
+    map: dict | None = None
+    cover: Photo | None = None
+
+
+MONTHS = ("stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września",
+          "października", "listopada", "grudnia")
+
+
+def polish_dates(days: list) -> str:
+    """"23 sierpnia", "25–27 sierpnia" or "23 sierpnia – 4 września"."""
+    days = [d for d in days if d]
+    if not days:
+        return ""
+    a, b = min(days), max(days)
+    last = f"{b.day} {MONTHS[b.month - 1]}"
+    if a.date() == b.date():
+        return last
+    if (a.year, a.month) == (b.year, b.month):
+        return f"{a.day}–{last}"
+    return f"{a.day} {MONTHS[a.month - 1]} – {last}"
+
+
+def _offset(text: str) -> timedelta | None:
+    m = re.fullmatch(r"([+-])(\d\d):(\d\d)", text or "")
+    return (1 if m[1] == "+" else -1) * timedelta(hours=int(m[2]), minutes=int(m[3])) if m else None
+
+
+def local_time(photo: dict, zone: str) -> datetime | None:
+    """When a photo was taken, on a local clock: corrects a camera still set to the time at home."""
+    try:
+        taken = datetime.strptime(photo["taken"], "%Y:%m:%d %H:%M:%S")
+    except ValueError:
+        return None
+    camera, local = _offset(photo.get("offset", "")), _offset(zone)
+    return taken + (local - camera) if camera is not None and local is not None else taken
+
+
+def curve(points: list[tuple[float, float]]) -> str:
+    """Smooth SVG path through the points (Catmull-Rom as Bezier curves)."""
+    p = [points[0], *points, points[-1]]
+    d = f"M{points[0][0]:.0f} {points[0][1]:.0f}"
+    for a, b, c, e in zip(p, p[1:], p[2:], p[3:]):
+        d += (f"C{b[0] + (c[0] - a[0]) / 6:.0f} {b[1] + (c[1] - a[1]) / 6:.0f} "
+              f"{c[0] - (e[0] - b[0]) / 6:.0f} {c[1] - (e[1] - b[1]) / 6:.0f} {c[0]:.0f} {c[1]:.0f}")
+    return d
+
+
+def read_map(name) -> dict | None:
+    path = MAPS_DIR / f"{name}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if re.fullmatch(r"[a-z0-9-]+", str(name)) and path.is_file() else None
+
+
+def region_of(name, country_name) -> dict | None:
+    """A relief map of one region, and where it lies on the country's map so that the page can zoom from one to the other."""
+    r, m = read_map(name), read_map(country_name)
+    if not (r and m and "layers" in r):
+        return None
+    # country -> region coordinates: p * (sx, sy) + (tx, ty)
+    sx, sy = r["kx"] / m["kx"], r["ky"] / m["ky"]
+    tx, ty = (m["lon"] - r["lon"]) * r["kx"] - m["pad"] * sx, (r["lat"] - m["lat"]) * r["ky"] - m["pad"] * sy
+    # seen from far away the country is as wide as the frame; zooming is then plain scaling around one fixed point
+    far = r["width"] / m["width"] / sx
+    fixed = [-t * far + shift for t, shift in ((tx, 0), (ty, (r["height"] - m["height"] * sy * far) / 2))]
+    x, y = (v / (1 - far) for v in fixed)
+    return r | {"country": m["path"], "far": {"scale": round(far, 5), "x": round(x, 1), "y": round(y, 1),
+                "transform": f"matrix({sx:.4f} 0 0 {sy:.4f} {tx:.1f} {ty:.1f})"}}
+
+
+def map_of(story: dict) -> dict | None:
+    """The outline from app/maps/ with the stops and the legs between them; the first point is where the trip starts."""
+    m, start = read_map(story.get("mapa")), story.get("start")
+    if not (m and start):
+        return None
+
+    def xy(point) -> tuple[float, float]:
+        return m["pad"] + (point[1] - m["lon"]) * m["kx"], m["pad"] + (m["lat"] - point[0]) * m["ky"]
+
+    stops, legs = [], []
+    for s in (start, *story["przystanki"]):
+        x, y = xy(s["punkt"])
+        if stops:
+            before = (start, *story["przystanki"])[len(stops) - 1]
+            legs.append(curve([xy(q) for q in (before["punkt"], *s.get("przez", ()), s["punkt"])]))
+        dx, dy, anchor = s.get("etykieta", (14, 8, "start"))
+        stops.append({"name": s["nazwa"], "x": round(x), "y": round(y), "dx": dx, "dy": dy, "anchor": anchor,
+                      "minor": bool(s.get("drobna")), "back": bool(stops) and list(s["punkt"]) == list(start["punkt"])})
+    return {"width": m["width"], "height": m["height"], "path": m["path"], "stops": stops, "legs": legs}
 
 
 def read_index(store) -> dict:
-    """{album slug: {"title", "folder", "photos": {original file name: {"key", "w", "h", "taken"}}}}"""
+    """{album slug: {"title", "folder", "story"?, "photos": {file name: {"key", "w", "h", "taken", "offset"}}}}"""
     raw = store.get(INDEX)
     return json.loads(raw) if raw else {}
 
 
+def album_from(slug: str, a: dict) -> Album:
+    """An album is one chapter, or a story in chapters when its folder has an opis.json (see tools/galeria.py)."""
+    story = a.get("story") or {}
+    captions, stops = story.get("podpisy", {}), story.get("przystanki", [])
+    photos, old = [], {}
+    for name, p in a["photos"].items():
+        stem = name.rsplit(".", 1)[0]
+        if stem.startswith(OLD):
+            old[stem.removeprefix(OLD)] = p
+            continue
+        photos.append((stem, Photo(p["key"], p["w"], p["h"], captions.get(stem, ""), local_time(p, story.get("strefa", "")))))
+    photos.sort(key=lambda sp: (sp[1].taken or datetime.max, sp[1].key))
+
+    named = dict(photos)
+    beside = {n for s in stops for f in s.get("ciekawostki", ()) for n in f.get("zdjecia", ())}
+
+    def extras_of(stop: dict) -> list[tuple[str, Photo | Fact]]:
+        out = [(o.get("po", ""), Photo(p["key"], p["w"], p["h"], o["podpis"], None, o["kredyt"]))
+               for o in stop.get("dawniej", ()) if (p := old.get(o["plik"]))]
+        return out + [(f.get("po", ""), Fact(f["haslo"], f["tekst"], f.get("scena", ""),
+                                             region_of(f["mapa"], story.get("mapa")) if "mapa" in f else None,
+                                             tuple(named[n] for n in f.get("zdjecia", ()) if n in named))) for f in stop.get("ciekawostki", ())]
+
+    groups: list[list[tuple[str, Photo]]] = [[] for _ in stops] or [photos]
+    if stops:
+        for stem, p in photos:  # a photo belongs to the last stop that had begun by then
+            day = f"{p.taken:%Y-%m-%d}" if p.taken else "9999"
+            groups[max((i for i, s in enumerate(stops) if s["od"] <= day), default=0)].append((stem, p))
+    chapters = tuple(Chapter(s.get("nazwa", ""), s.get("tekst", ""), s.get("motyw", "las"), tuple(p for _, p in g),
+                             polish_dates([p.taken for _, p in g]) if stops else "", scenes_of([sp for sp in g if sp[0] not in beside], extras_of(s)))
+                     for s, g in zip(stops or [{}], groups))
+    return Album(slug, a["title"], tuple(p for c in chapters for p in c.photos), chapters, story.get("wstep", ""),
+                 polish_dates([p.taken for _, p in photos]) if stops else "", map_of(story) if stops else None,
+                 named.get(story.get("okladka")) or (photos[0][1] if photos else None))
+
+
 def albums_from(index: dict) -> list[Album]:
     """Newest folder first ("2026-08 Gruzja" before "2025-02 Francja"); photos in the order they were taken."""
-    out = []
-    for slug, a in sorted(index.items(), key=lambda kv: kv[1]["folder"], reverse=True):
-        photos = sorted(a["photos"].items(), key=lambda kv: (kv[1]["taken"], kv[0]))
-        if photos:
-            out.append(Album(slug, a["title"], tuple(Photo(p["key"], p["w"], p["h"]) for _, p in photos)))
-    return out
+    return [album_from(slug, a) for slug, a in sorted(index.items(), key=lambda kv: kv[1]["folder"], reverse=True)
+            if any(not name.startswith(OLD) for name in a["photos"])]
 
 
 class Gallery:
@@ -190,6 +353,7 @@ class Gallery:
     def local_file(self, key: str) -> Path | None:
         """Path of a photo served from disk; only files the index knows about."""
         if isinstance(self.store, LocalStore) and any(
-                key in (f"{p.key}-s.webp", f"{p.key}-l.webp") for a in self.albums() for p in a.photos):
+                key in (f"{p.key}-s.webp", f"{p.key}-l.webp") for a in self.albums()
+                for p in (*a.photos, *(s for c in a.chapters for s in c.scenes if isinstance(s, Photo)))):
             return self.store.root / key
         return None

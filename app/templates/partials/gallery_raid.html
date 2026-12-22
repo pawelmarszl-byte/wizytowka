@@ -1,0 +1,33 @@
+{# "najazd": a paper-puppet raid on the towers of Omalo, 14 seconds long. gallery.js starts it when the scene arrives;
+   the timing is in gallery.css (.raid). Everybody walks away in the end. #}
+{% macro man(kind, x, delay=0, extra="") %}
+<g class="actor {{ kind }} {{ extra }}" style="--x: {{ x }}px; --late: {{ delay }}s"><g class="hop" style="animation-delay: -{{ delay }}s">
+  <path class="leg-a" d="M-9-34 0-34-4 0-16 0Z"/><path class="leg-b" d="M0-34 9-34 16 0 4 0Z"/>
+  <path class="coat" d="M-12-78 12-78 19-26-19-26Z"/><circle class="skin" cx="0" cy="-90" r="12"/>
+  {% if kind == "folk" %}<path class="hat" d="M-15-92-9-106 9-106 15-92 11-74 8-90-8-90-11-74Z"/>
+  {% else %}<path class="hat" d="{{ 'M-15-94-12-112 12-112 15-94Z' if kind == 'raider' else 'M-14-94-10-104 10-104 14-94Z' }}"/>
+  <g class="arm"><path class="coat" d="M-4-4 5-4 28-14 32-6 6 6Z"/><path class="blade" d="M28-14 70-44 76-42 34-6Z"/></g>
+  <circle class="shield" cx="{{ 12 if kind == 'raider' else -12 }}" cy="-50" r="14"/>{% endif %}
+</g></g>
+{% endmacro %}
+{% macro tower(x, w, h, name="") %}
+<g transform="translate({{ x }} 604)"><path class="m-ink" d="M{{ -w }} 0 {{ -w * 0.78 }} {{ -h }} {{ -w * 1.02 }} {{ -h - 6 }} 0 {{ -h - 62 }} {{ w * 1.02 }} {{ -h - 6 }} {{ w * 0.78 }} {{ -h }} {{ w }} 0Z"/>
+  {% for wx, wy in [(-0.34, 0.8), (0.3, 0.62)] %}<g transform="translate({{ (w * wx) | round }} {{ (-h * wy) | round }})"><path class="pane" d="M-13-15 12-17 14 15-12 16Z"/><g class="eyes"><circle cx="-5" r="4"/><circle cx="6" r="4"/></g></g>{% endfor %}</g>
+{% endmacro %}
+<svg class="raid-stage" viewBox="0 0 1600 640" aria-hidden="true" focusable="false">
+  <g filter="url(#rough)">
+    {{ tower(640, 52, 230) }}{{ tower(985, 58, 270) }}{{ tower(1130, 44, 190) }}{{ tower(800, 74, 370) }}
+    <path class="m-ink" d="M340 604 344 540 330 538 392 500 456 538 444 542 448 604ZM480 604 482 556 470 554 520 522 572 554 560 558 562 604Z"/>
+    <path class="m-sun" d="M380 556 404 554 406 580 382 582ZM510 570 530 568 532 588 512 590Z"/>
+    <path class="m-paper" d="M780 604 782 548 800 534 820 548 822 604Z"/>
+  </g>
+  <g class="fire" transform="translate(800 176)"><path class="m-sun" d="M-26 0-30-34-12-22-8-66 8-38 20-58 28-20 24 0Z"/><path class="m-paper" d="M-10 0-12-16-2-12 2-34 12-12 10 0Z"/></g>
+  {{ man("folk", -330, 0) }}{{ man("folk", -250, 0.5) }}{{ man("folk", -400, 0.2, "is-child") }}{{ man("folk", -170, 0.8) }}{{ man("folk", -285, 0.9, "is-child") }}
+  {{ man("tush", -70, 0) }}{{ man("tush", 60, 0.25) }}{{ man("tush", 200, 0.5) }}
+  {{ man("raider", 10, 0) }}{{ man("raider", 145, 0.3, "is-tripping") }}{{ man("raider", 285, 0.15) }}{{ man("raider", 360, 0.6) }}{{ man("raider", 430, 0.45) }}
+  {% for x, y, t in [(690, 330, 0), (930, 300, 1.1), (1010, 300, 2.2), (870, 230, 3)] %}<g transform="translate({{ x }} 0)"><path class="stone" style="--late: {{ t }}s; --y: {{ y }}px" d="M-14-10 4-16 16-4 10 12-10 12Z"/></g>{% endfor %}
+  {% for x, y, t, word in [(700, 470, 0, "Łup!"), (960, 440, 1.7, "Brzdęk!"), (1110, 480, 3.1, "Aj!")] %}
+  <g transform="translate({{ x }} {{ y }})"><g class="bang" style="--late: {{ t }}s"><path class="m-sun" d="M-78 6-52-14-66-44-28-34-14-62 8-36 44-56 42-24 82-20 54 4 74 32 36 28 24 56-2 34-36 52-38 24Z"/><text text-anchor="middle" y="10">{{ word }}</text></g></g>
+  {% endfor %}
+  <path class="m-ink" d="M-1200 600 340 598 600 604 900 599 1200 605 2800 600V760H-1200Z"/>
+</svg>

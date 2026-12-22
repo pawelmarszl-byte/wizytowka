@@ -166,6 +166,11 @@ The portrait on the home page is `app/static/img/author-{520,960}.{jpg,webp}` (s
 2. Run `.venv/Scripts/python tools/galeria.py`. It makes WebP copies without metadata and uploads the new ones; the
    page picks them up within a minute, without a deploy. Add `--usun` to take down photos you deleted from the folder.
 
+An album is a wall that scrolls sideways, one photo per screen. An optional `opis.json` in its folder turns it into a story: stops
+with dates, a text, a paper cut-out and facts between the photos, captions, historical photos from a `dawniej/` sub-folder, and a map with a car that follows the scrolling. Photos join a stop by
+the date they were taken. The fields are described in `tools/galeria.py`, the cut-outs are in
+`app/templates/partials/gallery_motif.html`, and the map outlines (Natural Earth, public domain) in `app/maps/`.
+
 The script reads `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` from `.env`; the site needs
 the same four variables on Render (a read-only token is enough there). Without them everything works from
 `.galeria-web/` on disk, which is handy for a local preview.
