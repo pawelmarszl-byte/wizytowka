@@ -3,6 +3,7 @@
 {% from "partials/gallery_region.html" import region %}
 {% from "partials/gallery_beacons.html" import beacons %}
 {% import "partials/gallery_scenery.html" as scenery %}
+{% import "partials/gallery_spring.html" as spring %}
 {% import "partials/gallery_mosaic.html" as mosaic %}
 {% set tiles = album.style == "mozaika" %}
 {% if tiles %}{% include "partials/gallery_tiles.html" %}{% else %}{{ scenery }}{% endif %}
@@ -73,6 +74,16 @@
       <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p></div>
       {% include "partials/gallery_tower.html" %}
     </div>
+    {% elif p.scene == "zrodlo" %}
+    <div class="scene is-region is-spring" data-play="20">
+      <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p>{{ spring.steps() }}<button type="button" class="again" hidden>Jeszcze raz</button>{% if p.source %}<small>{{ p.source }}</small>{% endif %}</div>
+      {{ spring.picture() }}
+    </div>
+    {% elif p.scene == "plyty" %}
+    <div class="scene is-region is-spring" data-play="14">
+      <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p><button type="button" class="again" hidden>Jeszcze raz</button>{% if p.source %}<small>{{ p.source }}</small>{% endif %}</div>
+      {% include "partials/gallery_plates.html" %}
+    </div>
     {% elif p.scene == "budowa" %}
     <div class="scene is-region is-works" data-years>
       <div class="words"><h3>{{ p.title }}</h3><p>{{ p.text }}</p>
@@ -103,7 +114,7 @@
       <div class="raid">{% if p.scene == "barszcz" %}{% include "partials/gallery_hogweed.html" %}{% else %}{% include "partials/gallery_raid.html" %}{% endif %}</div>
     </div>
     {% else %}
-    <div class="scene is-fact">{% if tiles %}{{ mosaic.rosette(k.i + stop, 'left') }}{{ mosaic.rosette(k.i + stop + 1, 'right') }}{% endif %}{% if place %}{{ scenery.decor(place, k.i, 'left') }}{{ scenery.decor(place, k.i + 1, 'right') }}{% endif %}<div class="fact{{ ' has-photos' if p.photos }}"><h3>{{ p.title }}</h3><p>{{ p.text }}</p>
+    <div class="scene is-fact">{% if tiles %}{{ mosaic.rosette(k.i + stop, 'left') }}{{ mosaic.rosette(k.i + stop + 1, 'right') }}{% endif %}{% if place %}{{ scenery.decor(place, k.i, 'left') }}{{ scenery.decor(place, k.i + 1, 'right') }}{% endif %}<div class="fact{{ ' has-photos' if p.photos }}"><h3>{{ p.title }}</h3><p>{{ p.text }}</p>{% if p.source %}<small>{{ p.source }}</small>{% endif %}
       {% if p.photos %}<div class="snaps">{% for q in p.photos %}<a href="{{ gallery.url(q, 'l') }}" data-photo data-caption="{{ q.caption }}" data-when="{{ q.when }}"><img src="{{ gallery.url(q, 's') }}" alt="{{ q.caption or p.title }}" width="{{ q.w }}" height="{{ q.h }}" loading="lazy" decoding="async" draggable="false"></a>{% endfor %}</div>{% endif %}</div></div>
     {% endif %}
     {% endif %}

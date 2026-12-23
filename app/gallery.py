@@ -159,10 +159,11 @@ class Photo:
 class Fact:
     title: str
     text: str
-    scene: str = ""  # a drawn scene to go with it: "najazd", "barszcz", "wieza", "ogniska", "budowa", "kwartal" or "kolumb"
+    scene: str = ""  # a drawn scene to go with it: "najazd", "barszcz", "wieza", "ogniska", "zrodlo", "plyty", "budowa", "kwartal" or "kolumb"
     map: dict | None = None  # a closer look at a region, see region_of()
     photos: tuple[Photo, ...] = ()  # small photos next to the text, instead of a screen of their own
     film: Photo | None = None  # the poster; the film itself is "<key>.mp4"
+    source: str = ""  # where it comes from, in small print
 
 
 @dataclass(frozen=True)
@@ -317,7 +318,7 @@ def album_from(slug: str, a: dict) -> Album:
                for o in stop.get("dawniej", ()) if (p := old.get(o["plik"]))]
         return out + [(f.get("po", ""), Fact(f["haslo"], f["tekst"], f.get("scena", ""),
                                              region_of(f["mapa"], story.get("mapa")) if "mapa" in f else None,
-                                             tuple(named[n] for n in f.get("zdjecia", ()) if n in named), films.get(f.get("film"))))
+                                             tuple(named[n] for n in f.get("zdjecia", ()) if n in named), films.get(f.get("film")), f.get("zrodla", "")))
                       for f in stop.get("ciekawostki", ()) if "film" not in f or f["film"] in films]
 
     groups: list[list[tuple[str, Photo]]] = [[] for _ in stops] or [photos]

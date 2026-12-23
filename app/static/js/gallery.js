@@ -97,7 +97,7 @@
   // how long a scene stays: long enough to read it, or to see its animation through
   function stay(s) {
     if (s === scenes[0]) return 900;
-    var text = list("p, h3", s).reduce(function (n, p) { return n + p.textContent.length; }, 0), read = s.matches(".is-photo") ? 6500 : Math.min(17000, 4000 + text * 52);
+    var text = list("p, h3, .steps li", s).reduce(function (n, p) { return n + p.textContent.length; }, 0), read = s.matches(".is-photo") ? 6500 : Math.min(17000, 4000 + text * 52);
     return Math.max(read, calm ? 0 : s.matches("[data-play]") ? lasts(s) * 1000 + 1800 : s.matches("[data-years]") ? 14500 : s.matches("[data-zoom]") ? 10000 : 0);
   }
   function plan() {

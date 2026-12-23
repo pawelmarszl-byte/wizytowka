@@ -379,6 +379,47 @@ main.wrap { padding-block: 24px 96px; }
 @keyframes ember { 0% { opacity: 0; transform: scale(.3); } 60% { opacity: 1; transform: scale(1.25); } 100% { opacity: 1; transform: none; } }
 @keyframes ray { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
+/* a rusty spring in five steps, 20 s: text and picture come in together, at --at */
+.spring-cut { flex: 0 1 auto; min-width: 0; width: min(56vw, (var(--h) - 110px) * 1.389); height: auto; overflow: hidden; }
+.js .is-spring .words { width: clamp(380px, 31vw, 600px); font-size: clamp(1rem, .7rem + .55vw, 1.15rem); line-height: 1.32; } .is-spring h3 { margin-bottom: 10px; font-size: clamp(2.6rem, 1.4rem + 2.4vw, 4.2rem); }
+.steps { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; margin-top: 8px; padding-left: 1.9em; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: .05em; width: 1.35em; border-radius: 50%; background: var(--ink); color: var(--sun); font: 400 1.05em/1.35 var(--f-brush); text-align: center; }
+.is-spring .again { margin-top: 14px; background: var(--ink); color: var(--paper); } .is-spring .again:hover { background: var(--paper); color: var(--ink); }
+.is-spring small { margin-top: 12px; font-size: .78rem; line-height: 1.3; } .fact small { display: block; margin-top: 18px; max-width: 70ch; font-size: .85rem; line-height: 1.35; opacity: .8; }
+.shale { fill: #37302a; } .lime { fill: #cdb88f; } .hot { fill: #a5301d; } .snowcap { fill: #fffaf0; } .river { fill: #2a93a0; }
+.fault { fill: none; stroke: var(--ink); stroke-width: 20; } .push { fill: none; stroke: var(--paper); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.flow { fill: none; stroke: #8fd0d0; stroke-width: 11; } .runoff { fill: none; stroke: url(#rusting); stroke-width: 15; } .flow, .runoff { stroke-dasharray: 1; }
+.gas { fill: #fffaf0; } .iron { fill: #f08a3c; } .pool { fill: #8fd0d0; } .travertine { fill: #fffaf0; } .whiff, .air { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.spring-cut text { font: 400 34px var(--f-brush); fill: var(--ink); } .spring-cut .on-dark { fill: var(--paper); }
+.mark circle { fill: var(--ink); stroke: var(--sun); stroke-width: 4; } .spring-cut .mark text { fill: var(--sun); font-size: 36px; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .is-spring:not(.was-played) :is(.part, .mark) { opacity: 0; } .js .is-spring:not(.was-played) :is(.flow, .runoff) { stroke-dashoffset: 1; }
+  .js .is-spring:not(.was-played) .steps li { opacity: .3; }
+  .is-playing :is(.part, .mark) { animation: spring-in .7s ease-out var(--at) both; }
+  .is-playing .steps li { animation: spring-read .7s ease-out var(--at) both; }
+  .is-playing :is(.flow, .runoff) { animation: spring-flow var(--for) linear var(--at) both; }
+  .was-played .gas { animation: spring-gas 2.4s linear var(--late) infinite both; }
+}
+@keyframes spring-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spring-read { from { opacity: .3; } to { opacity: 1; } }
+@keyframes spring-flow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes spring-gas { 0% { transform: none; opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+
+/* Arabia runs into Eurasia, 14 s: the plates move from 1.5 to 9 s; the frame is .is-spring's */
+.plates { flex: 0 1 auto; min-width: 0; width: min(56vw, (var(--h) - 110px) * 1.124); height: auto; overflow: hidden; clip-path: polygon(0 1%, 24% 0, 55% 1.2%, 100% 0, 99.2% 38%, 100% 70%, 99% 100%, 61% 99%, 30% 100%, 1% 99%, 0 62%, .9% 30%); }
+.sea { fill: #1c5a62; } .eurasia { fill: #cdb88f; } .africa { fill: #b57f35; } .arabia { fill: #c43220; } .peak { fill: var(--ink); } .edge { fill: none; stroke: var(--ink); stroke-width: 5; stroke-dasharray: 14 9; stroke-linejoin: round; }
+.plates .push { stroke: var(--ink); stroke-width: 13; } .here { fill: var(--sun); stroke: var(--ink); stroke-width: 5; }
+.plates text { font: 400 36px var(--f-brush); fill: var(--paper); paint-order: stroke; stroke: var(--ink); stroke-width: 7px; stroke-linejoin: round; } .plates .is-plate { font-size: 58px; } .plates .is-sea { font-size: 28px; } .plates .era text { font-size: 46px; fill: var(--sun); stroke: none; } .then { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .is-spring:not(.was-played) .africa { transform: translateY(54px); } .js .is-spring:not(.was-played) .arabia { transform: translateY(54px) rotate(7deg); }
+  .js .is-spring:not(.was-played) .then { opacity: 1; } .js .is-spring:not(.was-played) .now { opacity: 0; }
+  .is-playing .africa { animation: plate-africa 7.5s cubic-bezier(.4, 0, .6, 1) 1.5s both; } .is-playing .arabia { animation: plate-arabia 7.5s cubic-bezier(.4, 0, .6, 1) 1.5s both; }
+  .is-playing .then { animation: spring-in .6s linear 7.8s reverse both; } .is-playing .now { animation: spring-in .6s linear 8s both; }
+}
+@keyframes plate-africa { from { transform: translateY(54px); } to { transform: none; } }
+@keyframes plate-arabia { from { transform: translateY(54px) rotate(7deg); } to { transform: translateY(0) rotate(0deg); } }
+
 /* a tower cut open */
 .tower-cut { flex: none; width: min(56vw, var(--h) - 110px); height: auto; overflow: visible; }
 .room { fill: color-mix(in oklab, var(--ink), var(--paper) 22%); } .m-lake { fill: var(--lake); }
@@ -467,6 +508,9 @@ main.wrap { padding-block: 24px 96px; }
   .region text, .region .is-land text { font-size: 46px; stroke-width: 9px; } .region .is-main text { font-size: 76px; } .region :is(.is-village, .is-peak) text { display: none; } [class*="place-"] .ridge-far { height: 150px; mask-size: 900px 100%; -webkit-mask-size: 900px 100%; }
   .night text.is-small { display: none; } .is-beacons { gap: 14px; } .is-beacons h3 { margin-bottom: 8px; } .is-beacons small { margin-top: 8px; font-size: .74rem; line-height: 1.3; } .is-beacons .again { margin-top: 10px; }
   .tower-cut { width: min(100%, var(--h) - 330px); }
+  .is-spring { gap: 12px; padding-top: 12px; } .js .is-spring .words { width: 100%; font-size: .92rem; line-height: 1.28; } .is-spring h3 { margin-bottom: 6px; font-size: 2.5rem; } .is-spring .steps { margin-top: 4px; } .is-spring .steps li { margin-top: 4px; }
+  .is-spring .again { margin-top: 8px; font-size: 1.1rem; } .is-spring small { margin-top: 6px; font-size: .66rem; line-height: 1.25; } .spring-cut { width: min(100%, (var(--h) - 470px) * 1.389); align-self: center; } .spring-cut text { font-size: 40px; }
+  .plates { width: min(100%, (var(--h) - 400px) * 1.124); align-self: center; } .plates text { font-size: 44px; } .plates .is-sea { font-size: 34px; }
   #car { width: 78px; } .has-3d #car { width: 124px; bottom: -6px; }
   .stage, .has-3d .stage .geo-big { width: 100%; }
   #model { width: min(100%, (var(--h) - 420px) * 1.6); }
@@ -500,6 +544,8 @@ main.wrap { padding-block: 24px 96px; }
   .has-photos { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; } .snaps { grid-area: 1 / 2 / 3; margin: 0; flex-wrap: nowrap; }
   .is-region h3 { font-size: 2.4rem; margin-bottom: 8px; } .is-region small { margin-top: 8px; } .region { width: calc((var(--h) - 56px) * 1.274); }
   .tower-cut { width: calc(var(--h) - 40px); } .is-beacons small { font-size: .62rem; line-height: 1.25; } .is-beacons .words, .is-tower .words { width: 40%; font-size: .9rem; } .is-beacons .again { margin-top: 6px; font-size: 1rem; }
+  .plates { width: calc((var(--h) - 50px) * 1.124); } .spring-cut { width: calc((var(--h) - 40px) * 1.389); } .js .is-spring .words { width: 40%; font-size: .82rem; line-height: 1.25; } .is-spring h3 { font-size: 2rem; } .is-spring .steps { margin-top: 4px; } .is-spring .steps li { margin-top: 4px; }
+  .is-spring .again { margin-top: 6px; font-size: 1rem; } .is-spring small { margin-top: 6px; font-size: .6rem; line-height: 1.2; }
   .fact { padding: 18px 28px; } .fact h3 { font-size: 2.4rem; } .fact p { margin-top: 10px; font-size: 1rem; line-height: 1.35; max-width: 70ch; }
   #car { width: 56px; } .has-3d #car { width: 88px; bottom: -4px; }
   .stage .geo-big { display: none; } #model { width: min(46vw, (var(--h) - 60px) * 2); margin-top: 0; }

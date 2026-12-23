@@ -11,9 +11,9 @@ An optional opis.json in the album folder turns the album into a story with a ma
 "+04:00"), "mapa" (a file in app/maps/), "start" and "przystanki" (stops: "nazwa", "od" = first day, or day and time "2026-11-06 14:00", "tekst", "motyw",
 "punkt" = [lat, lon], optional "przez" = points on the way "etykieta" = label offset,
 "drobna" = no label on a phone, "ciekawostki" = facts: "haslo", "tekst", "po" = photo it comes after,
-"scena": "najazd" (raid), "barszcz" (hogweed), "wieza" (a tower cut open), "ogniska" (signal fires, needs "mapa"),
+"scena": "najazd" (raid), "barszcz" (hogweed), "wieza" (a tower cut open), "ogniska" (signal fires, needs "mapa"), "zrodlo" (why a spring turns to rust), "plyty" (Arabia runs into Eurasia),
 "budowa" (the Sagrada Família year by year), "kwartal" (a block of the Eixample) or "kolumb" (where Columbus points) = with that picture; the last three need "styl", "mapa" = zoom in on a regional map from app/maps/,
-"zdjecia" = photos shown small beside the text, "film" = a film from the sub-folder film/ on a screen of its own;
+"zdjecia" = photos shown small beside the text, "film" = a film from the sub-folder film/ on a screen of its own, "zrodla" = sources in small print;
 "dawniej" = historical photos from the sub-folder dawniej/: "plik" without the extension, "podpis", "kredyt", "po"), "podpisy" (file name without
 the extension -> caption). It is uploaded with the album list, never committed.
 
